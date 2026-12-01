@@ -9,17 +9,18 @@ test('la routine affiche ses quatre cartes et leurs liens internes', () => {
   const cartes = [...doc.querySelectorAll('#routine .routine-card')];
   assert.equal(cartes.length, 4);
   cartes.forEach(c => assert.equal(isVisible(c), true));
-  /* l'ordre des cartes est celui du devoir du 6 novembre 2026 : les exercices
-     sur leurs pistes, les notes de passage, les vidéos, la technique */
+  /* l'ordre des cartes est celui du devoir du 1er décembre 2026 : l'alternance
+     index–majeur, les pistes 4 et 5, le dorien, la technique */
   const liens = [...doc.querySelectorAll('#routine .routine-link')].map(a => a.getAttribute('href'));
-  assert.deepEqual(liens, ['#accompagner', '#connexions',
-    'https://www.youtube.com/watch?v=Ug-A2RG8K8Q&list=PLNevnXwZhZDc&index=2',
-    'https://www.youtube.com/watch?v=9iHwswTFLRw&list=PLNevnXwZhZDc&index=3',
+  assert.deepEqual(liens, ['#alternance', 'https://youtu.be/Rjsv2TpwNSQ',
+    '#passage-4', '#passage-5', '#/theorie',
     '#pentatonique', '#/theorie']);
-  assert.match(doc.querySelector('#routine .hint').textContent, /6 novembre 2026/);
-  /* Santiago n'exige ni les cinq exercices ni de les mémoriser */
-  assert.match(cartes[0].textContent, /Joues-en quelques-uns/);
-  assert.match(cartes[0].textContent, /pas besoin de faire les cinq/);
+  assert.match(doc.querySelector('#routine .hint').textContent, /1er décembre 2026/);
+  /* un exercice par jour, de #5 à #11, toujours avec la batterie */
+  assert.match(cartes[0].textContent, /#5 à #11/);
+  assert.match(cartes[0].textContent, /Un exercice par jour/);
+  assert.match(cartes[0].textContent, /avec la batterie/);
+  assert.equal(cartes[2].querySelector('.routine-link').dataset.anchor, 'modes');
   /* les formes de pentatonique continuent, pour la technique */
   assert.match(cartes[3].querySelector('.routine-time').textContent, /technique/);
   liens.filter(h => h.startsWith('#') && !h.startsWith('#/'))

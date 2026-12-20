@@ -463,12 +463,69 @@ const fs = require('node:fs');
 const path = require('node:path');
 const RACINE = path.join(__dirname, '..');
 
-test("les six chants ont leur carte visible et leur lecteur", () => {
+/* la période 1 est repliée depuis le 20 décembre 2026 : les tests qui
+   cliquent dans ses cartes l'ouvrent d'abord, comme on le ferait */
+function ouvrirPeriodes(doc){
+  for (const d of doc.querySelectorAll('#chants-liste details')) d.open = true;
+}
+
+test("période 1 repliée, période 2 ouverte avec Rock My Soul (20 décembre 2026)", () => {
   const { doc, jsErrors } = load();
   openTab(doc, 'chant');
+  const blocs = [...doc.querySelectorAll('#chants-liste > details.chants-periode')];
+  assert.deepEqual(blocs.map(d => d.id), ['chants-periode-1', 'chants-periode-2']);
+  const [p1, p2] = blocs;
+  assert.deepEqual(blocs.map(d => d.querySelector('summary').textContent), ['Période 16 chants', 'Période 21 chant']);
+  assert.deepEqual([...p1.querySelectorAll('.chant-titre')].map(t => t.textContent),
+    ['Siyahamba', 'Les anges dans nos campagnes', 'White Sand', 'Les rêves sont en nous', 'Santiano', 'I saw three ships']);
+  assert.deepEqual([...p2.querySelectorAll('.chant-titre')].map(t => t.textContent), ['Rock My Soul']);
+
+  /* la période 1 : seul son titre se voit */
+  assert.equal(p1.open, false);
+  assert.equal(isVisible(p1.querySelector('summary')), true);
+  for (const c of p1.querySelectorAll('.chant-carte')) assert.equal(isVisible(c), false, c.id + ' visible, période fermée');
+  /* la période 2 est ouverte, Rock My Soul se joue tout de suite */
+  assert.equal(p2.open, true);
+  const rock = doc.getElementById('chant-rock-my-soul');
+  assert.equal(isVisible(rock), true);
+  assert.equal(isVisible(rock.querySelector('.lecteur-jouer')), true);
+  /* déplier la période 1 montre ses cartes */
+  p1.open = true;
+  for (const c of p1.querySelectorAll('.chant-carte')) assert.equal(isVisible(c), true, c.id + ' caché, période ouverte');
+  assert.deepEqual(jsErrors, []);
+});
+
+test("Rock My Soul : une seule piste, la feuille du canon en partition, sans PDF", () => {
+  const { doc, win, jsErrors } = load();
+  openTab(doc, 'chant');
+  const rock = win.chant.chants.lecteurs.find(l => l.chant.id === 'rock-my-soul');
+  assert.equal(rock.carte.querySelector('[data-voix]'), null);
+  assert.match(rock.audio.src, /chant\/rock-my-soul\.m4a$/);
+  assert.equal(rock.carte.querySelector('.chant-sous').textContent, 'Spiritual · canon');
+
+  const modal = doc.getElementById('chant-modal');
+  const btn = rock.carte.querySelector('.chant-partition');
+  assert.equal(isVisible(btn), true);
+  btn.click();
+  assert.equal(isVisible(modal), true);
+  assert.equal(doc.getElementById('chant-modal-titre').textContent, 'Rock My Soul');
+  assert.deepEqual([...modal.querySelectorAll('.chant-modal-pages img')].map(i => i.getAttribute('src')),
+    ['chant/rock-my-soul-1.webp']);
+  assert.equal(isVisible(doc.getElementById('chant-modal-pdf')), false);
+  assert.equal(isVisible(modal.querySelector('.lecteur-jouer')), true);
+  doc.getElementById('chant-modal-fermer').click();
+  if (modal.hasAttribute('open')) modal.dispatchEvent(new win.Event('close'));
+  assert.ok(rock.carte.querySelector('.lecteur'), 'le lecteur n\'est pas revenu dans la carte');
+  assert.deepEqual(jsErrors, []);
+});
+
+test("les sept chants ont leur carte visible et leur lecteur, période dépliée", () => {
+  const { doc, jsErrors } = load();
+  openTab(doc, 'chant');
+  ouvrirPeriodes(doc);
   const cartes = [...doc.querySelectorAll('#chants-liste .chant-carte')];
   assert.deepEqual(cartes.map(c => c.querySelector('.chant-titre').textContent),
-    ['Siyahamba', 'Les anges dans nos campagnes', 'White Sand', 'Les rêves sont en nous', 'Santiano', 'I saw three ships']);
+    ['Siyahamba', 'Les anges dans nos campagnes', 'White Sand', 'Les rêves sont en nous', 'Santiano', 'I saw three ships', 'Rock My Soul']);
   for (const c of cartes){
     assert.equal(isVisible(c), true, c.id + ' pas visible');
     assert.equal(isVisible(c.querySelector('.lecteur-jouer')), true, c.id + ' sans bouton lecture');
@@ -490,6 +547,7 @@ test("chaque piste et chaque page de partition existe dans chant/", () => {
 test("alto et soprano : un bouton par voix, il change la piste ; les rêves ont deux parties", () => {
   const { doc, win } = load();
   openTab(doc, 'chant');
+  ouvrirPeriodes(doc);
   const { lecteurs } = win.chant.chants;
   const siya = lecteurs.find(l => l.chant.id === 'siyahamba');
   const voix = [...siya.carte.querySelectorAll('[data-voix]')];
@@ -534,6 +592,7 @@ test("alto et soprano : un bouton par voix, il change la piste ; les rêves ont 
 test("« Partition » ouvre la fenêtre avec les pages et le lecteur, la fermer le rend à la carte", () => {
   const { doc, win, jsErrors } = load();
   openTab(doc, 'chant');
+  ouvrirPeriodes(doc);
   const modal = doc.getElementById('chant-modal');
   assert.equal(isVisible(modal), false, 'fenêtre visible avant le clic');
   const anges = doc.getElementById('chant-anges');
@@ -561,6 +620,7 @@ test("« Partition » ouvre la fenêtre avec les pages et le lecteur, la fermer 
 test("Siyahamba, White Sand et Les rêves : « Partition » ouvre les pages, sans lien PDF (8 octobre 2026)", () => {
   const { doc, win, jsErrors } = load();
   openTab(doc, 'chant');
+  ouvrirPeriodes(doc);
   const modal = doc.getElementById('chant-modal');
   const lienPdf = doc.getElementById('chant-modal-pdf');
   const reves = [1, 2, 3, 4, 5, 6, 7, 8].map(n => 'chant/reves_' + n + '.webp');
@@ -593,6 +653,7 @@ test("Siyahamba, White Sand et Les rêves : « Partition » ouvre les pages, san
 test("I saw three ships (18 novembre 2026) : trois voix, les cinq pages et le PDF", () => {
   const { doc, win, jsErrors } = load();
   openTab(doc, 'chant');
+  ouvrirPeriodes(doc);
   const ships = win.chant.chants.lecteurs.find(l => l.chant.id === 'ships');
   const voix = [...ships.carte.querySelectorAll('[data-voix]')];
   assert.deepEqual(voix.map(b => b.textContent), ['Soprano', 'Voix du milieu', 'Graves']);
@@ -623,6 +684,7 @@ test("I saw three ships (18 novembre 2026) : trois voix, les cinq pages et le PD
 test("pas de bouton partition sans pages : Santiano n'en a pas encore", () => {
   const { doc } = load();
   openTab(doc, 'chant');
+  ouvrirPeriodes(doc);
   for (const id of ['santiano']){
     const c = doc.getElementById('chant-' + id);
     assert.equal(c.querySelector('.chant-partition'), null, id);

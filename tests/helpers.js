@@ -49,11 +49,15 @@ function load(url){
 function isVisible(el){
   if (!el) return false;
   const win = el.ownerDocument.defaultView;
-  let n = el;
+  let n = el, avant = null;
   while (n && n.nodeType === 1){
     if (n.hasAttribute('hidden')) return false;
+    /* un <details> fermé ne montre que son <summary> : jsdom ne le
+       traduit pas en style calculé, il faut le vérifier à la main */
+    if (n.tagName === 'DETAILS' && !n.open && !(avant && avant.tagName === 'SUMMARY' && avant.parentElement === n)) return false;
     const cs = win.getComputedStyle(n);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    avant = n;
     n = n.parentElement;
   }
   return true;

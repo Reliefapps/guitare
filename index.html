@@ -961,7 +961,21 @@
   }
   .chant-intervals .chant-check:has(input:checked){border-color:var(--ink); background:var(--card);}
 
-  /* les chants : une carte par chant, un lecteur par carte */
+  /* les chants : rangés par période, une carte par chant, un lecteur par carte */
+  .chants-periodes{display:flex; flex-direction:column; gap:14px;}
+  .chants-periode > summary{
+    display:flex; align-items:baseline; gap:12px; cursor:pointer; list-style:none;
+    padding:12px 16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card);
+  }
+  .chants-periode > summary::-webkit-details-marker{display:none;}
+  .chants-periode > summary::before{
+    content:"▸"; font-size:13px; color:var(--ink-soft); transition:transform .15s ease;
+  }
+  .chants-periode[open] > summary::before{transform:rotate(90deg);}
+  .chants-periode > summary:hover{border-color:var(--ink-soft);}
+  .chants-periode[open] > summary{margin-bottom:16px;}
+  .periode-nom{font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:17px;}
+  .periode-compte{font-family:"Spline Sans Mono",monospace; font-size:12px; color:var(--ink-soft);}
   .chants-grille{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:16px;}
   .chant-carte{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
@@ -2182,12 +2196,14 @@
 <!-- Les enregistrements de la chorale, une piste par voix, et la partition
      quand on l'a. Les fichiers sont dans chant/ (ajoutés le 4 octobre 2026,
      Santiano le 8 octobre, I saw three ships le 4 novembre,
-     remplacé le 18 novembre par l'arrangement à trois voix). -->
+     remplacé le 18 novembre par l'arrangement à trois voix). Rangés par
+     période depuis le 20 décembre : la période 1 se replie, la dernière
+     est ouverte. -->
 <section id="chants">
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">1</span><h2>Les chants</h2></div>
     <p class="hint">Choisis ta voix et écoute ta partie. La partition s'ouvre à côté, le son continue.</p>
-    <div class="chants-grille" id="chants-liste"></div>
+    <div class="chants-periodes" id="chants-liste"></div>
   </div>
 </section>
 
@@ -7831,38 +7847,45 @@ const testeur = (function(){
    nominative. Raphaël a choisi de les publier en connaissant les mentions
    de droits de Siyahamba (8notes) et White Sand. */
 const CHANTS = [
-  { id:'siyahamba', titre:'Siyahamba',
+  { id:'siyahamba', titre:'Siyahamba', periode:1,
     /* nouvelles versions du 5 novembre 2026 : soprano, et alto + baryton
        dans une même piste (remplace l'alto seul) */
     pistes:[ { voix:'Alto + Baryton', src:'chant/siyahamba-alto-baryton.m4a' },
              { voix:'Soprano', src:'chant/siyahamba-soprano.m4a' } ],
     pages:['chant/siyahamba-1.webp'] },
-  { id:'anges', titre:'Les anges dans nos campagnes',
+  { id:'anges', titre:'Les anges dans nos campagnes', periode:1,
     pistes:[ { voix:'Alto', src:'chant/anges-alto.m4a' },
              { voix:'Soprano', src:'chant/anges-soprano.m4a' } ],
     pdf:'chant/anges.pdf', pages:['chant/anges-1.webp'] },
-  { id:'white-sand', titre:'White Sand',
+  { id:'white-sand', titre:'White Sand', periode:1,
     pistes:[ { voix:'', src:'chant/white-sand.m4a' } ],
     pages:['chant/white-sand-1.webp'] },
-  { id:'reves', titre:'Les rêves sont en nous', sous:'Pierre Rapsat · arr. JMiM',
+  { id:'reves', titre:'Les rêves sont en nous', periode:1, sous:'Pierre Rapsat · arr. JMiM',
     pistes:[ { partie:'Partie 1', voix:'Alto', src:'chant/reves-1-alto.m4a' },
              { partie:'Partie 1', voix:'Soprano', src:'chant/reves-1-soprano.m4a' },
              { partie:'Partie 2', voix:'Alto', src:'chant/reves-2-alto.m4a' },
              { partie:'Partie 2', voix:'Soprano', src:'chant/reves-2-soprano.m4a' } ],
     pages:[1, 2, 3, 4, 5, 6, 7, 8].map(n => 'chant/reves_' + n + '.webp') },
   /* envoyé le 8 octobre 2026 : alto, soprano et la voix d'hommes */
-  { id:'santiano', titre:'Santiano', sous:'Hugues Aufray',
+  { id:'santiano', titre:'Santiano', periode:1, sous:'Hugues Aufray',
     pistes:[ { voix:'Alto', src:'chant/santiano-alto.m4a' },
              { voix:'Soprano', src:'chant/santiano-soprano.m4a' },
              { voix:'Hommes', src:'chant/santiano-hommes.m4a' } ] },
   /* envoyé le 4 novembre 2026 : soprano et voix graves, avec le PDF
      (une page, « 2018 © I Madrigalisti Anonimi » en pied de page) */
-  { id:'ships', titre:'I saw three ships', sous:'arr. Stephen Barker',
+  { id:'ships', titre:'I saw three ships', periode:1, sous:'arr. Stephen Barker',
     pistes:[ { voix:'Soprano', src:'chant/ships-soprano.m4a' },
              { voix:'Voix du milieu', src:'chant/ships-milieu.m4a' },
              { voix:'Graves', src:'chant/ships-graves.m4a' } ],
     pdf:'chant/ships.pdf',
     pages:['chant/ships-1.webp','chant/ships-2.webp','chant/ships-3.webp','chant/ships-4.webp','chant/ships-5.webp'] },
+  /* ---- période 2 ----
+     Rock My Soul, envoyé le 20 décembre 2026 (enregistré à la répétition du
+     19) : la voix à apprendre, une seule piste, et la photo de la feuille —
+     un spiritual, canon à trois entrées, sans mention de droits. */
+  { id:'rock-my-soul', titre:'Rock My Soul', periode:2, sous:'Spiritual · canon',
+    pistes:[ { voix:'', src:'chant/rock-my-soul.m4a' } ],
+    pages:['chant/rock-my-soul-1.webp'] },
 ];
 
 const sansDoublon = xs => [...new Set(xs)];
@@ -8021,8 +8044,24 @@ document.getElementById('chant-modal-fermer').addEventListener('click', fermerPa
 /* un clic sur le fond (hors de la fenêtre) ferme aussi */
 modal.addEventListener('click', (e) => { if (e.target === modal) fermerPartition(); });
 
+/* une période par bloc repliable : les anciennes fermées, la dernière
+   ouverte (demandé le 20 décembre 2026, au début de la période 2) */
 const liste = document.getElementById('chants-liste');
-for (const c of CHANTS) liste.appendChild(creerChant(c));
+const PERIODES = sansDoublon(CHANTS.map(c => c.periode));
+const derniere = Math.max(...PERIODES);
+for (const n of PERIODES){
+  const chants = CHANTS.filter(c => c.periode === n);
+  const bloc = document.createElement('details');
+  bloc.className = 'chants-periode';
+  bloc.id = 'chants-periode-' + n;
+  bloc.open = n === derniere;
+  bloc.innerHTML = `<summary><span class="periode-nom">Période ${n}</span>`
+    + `<span class="periode-compte">${chants.length} chant${chants.length > 1 ? 's' : ''}</span></summary>`
+    + `<div class="chants-grille"></div>`;
+  const grille = bloc.querySelector('.chants-grille');
+  for (const c of chants) grille.appendChild(creerChant(c));
+  liste.appendChild(bloc);
+}
 
 /* ---------- menu latéral : scrollspy ---------- */
 const liens = {};

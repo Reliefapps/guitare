@@ -913,10 +913,12 @@
   .placer-choix .lbl{font-family:"Spline Sans Mono",monospace; font-size:12px; color:var(--board-soft); margin-right:4px;}
   .placer-choix button{
     font-family:"Spline Sans Mono",monospace; font-size:13px; font-weight:700; line-height:1;
-    min-width:36px; padding:8px 9px; border-radius:999px; cursor:pointer;
+    min-width:44px; padding:7px 9px; border-radius:999px; cursor:pointer;
     color:#D8CCBE; background:transparent; border:1px solid var(--board-line); transition:all .15s ease;
   }
   .placer-choix button.note{color:var(--c); border-color:color-mix(in srgb, var(--c) 45%, transparent);}
+  .placer-choix button.note{display:inline-flex; flex-direction:column; align-items:center; gap:3px; border-radius:14px;}
+  .placer-choix button.note .fr{font-family:"Instrument Sans",system-ui,sans-serif; font-size:11px; font-weight:500; opacity:.85;}
   .placer-choix button:hover{border-color:var(--board-soft);}
   .placer-choix button.note:hover{border-color:var(--c);}
   .placer-choix button[aria-pressed="true"]{background:#F3EADD; color:var(--board); border-color:#F3EADD;}
@@ -7126,7 +7128,7 @@ for (const v of VOIX){
   o.value = v.id; o.textContent = `${v.nom} · ${nomNote(v.lo).en} → ${nomNote(v.hi).en}`;
   voixSel.appendChild(o);
 }
-voixSel.value = 'tenor';
+voixSel.value = 'baryton';             /* par défaut : la voix de Raphaël (20 décembre 2026) */
 let maVoix = null;                          /* mesurée par « Trouver ma voix » */
 function poserMaVoix(v){
   maVoix = v;
@@ -7136,7 +7138,7 @@ function poserMaVoix(v){
   voixSel.value = 'mesuree';
 }
 try { const v = JSON.parse(localStorage.getItem('chant-ma-voix')); if (v && v.hi - v.lo >= 7) poserMaVoix(voixMesuree(v.lo, v.hi)); } catch (e) {}
-const tessiture = () => (voixSel.value === 'mesuree' && maVoix) || VOIX.find(v => v.id === voixSel.value) || VOIX[2];
+const tessiture = () => (voixSel.value === 'mesuree' && maVoix) || VOIX.find(v => v.id === voixSel.value) || VOIX[1];
 const tolerance = () => +tolSel.value;
 
 /* Le mode débutant : la jauge couvre toute l'octave (la bille ne colle
@@ -7621,7 +7623,8 @@ const placer = (function(){
     const n = nomNote(60 + pc);
     b.type = 'button'; b.className = 'note'; b.dataset.pc = pc;
     b.style.setProperty('--c', n.couleur);
-    b.innerHTML = n.lettre + n.alt;
+    /* les deux écritures : la lettre, et le solfège dessous (20 décembre 2026) */
+    b.innerHTML = `<span class="l">${n.lettre + n.alt}</span><span class="fr">${SOLFEGE[pc]}</span>`;
     b.title = SOLFEGE[pc];
     b.setAttribute('aria-label', n.lettre + n.alt + ' (' + SOLFEGE[pc] + ')');
     b.setAttribute('aria-pressed', 'false');

@@ -908,6 +908,20 @@
   }
   .jeu[data-phase="repos"] .jeu-second{display:none;}
 
+  /* « Placer la note » : choisir la note à travailler, ou au hasard */
+  .placer-choix{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:14px;}
+  .placer-choix .lbl{font-family:"Spline Sans Mono",monospace; font-size:12px; color:var(--board-soft); margin-right:4px;}
+  .placer-choix button{
+    font-family:"Spline Sans Mono",monospace; font-size:13px; font-weight:700; line-height:1;
+    min-width:36px; padding:8px 9px; border-radius:999px; cursor:pointer;
+    color:#D8CCBE; background:transparent; border:1px solid var(--board-line); transition:all .15s ease;
+  }
+  .placer-choix button.note{color:var(--c); border-color:color-mix(in srgb, var(--c) 45%, transparent);}
+  .placer-choix button:hover{border-color:var(--board-soft);}
+  .placer-choix button.note:hover{border-color:var(--c);}
+  .placer-choix button[aria-pressed="true"]{background:#F3EADD; color:var(--board); border-color:#F3EADD;}
+  .placer-choix button.note[aria-pressed="true"]{background:var(--c); color:var(--board); border-color:var(--c);}
+
   /* les éclats de la réussite, aux couleurs des notes */
   .jeu-eclats{position:absolute; width:0; height:0; pointer-events:none;}
   .jeu-eclats i{
@@ -2263,6 +2277,10 @@
         <button class="jeu-btn jeu-second jeu-replay" type="button" id="placer-replay">Réécouter</button>
         <button class="jeu-btn jeu-second jeu-next" type="button" id="placer-next">Passer</button>
       </div>
+      <div class="placer-choix" id="placer-choix" role="group" aria-label="Choisir la note à chanter">
+        <span class="lbl">La note :</span>
+        <button type="button" data-pc="" aria-pressed="true">au hasard</button>
+      </div>
     </div>
   </div>
 </section>
@@ -2333,7 +2351,7 @@
       </button>
       <div class="chant-lu" id="chant-lu" aria-live="off"><span class="note">—</span><span class="hz"></span></div>
       <button class="jeu-btn chant-trouver" type="button" id="chant-trouver">Trouver ma voix</button>
-      <p class="chant-test-msg" id="chant-test-msg">Active le micro et chante : la note que tu chantes s'affiche ici.</p>
+      <p class="chant-test-msg" id="chant-test-msg">Active le micro et chante : la note que tu chantes s'affiche ici, et y reste jusqu'à la suivante.</p>
       <p class="chant-test-msg chant-brave" id="chant-brave" hidden>Sur Brave, baisse les boucliers pour ce site (le lion dans la barre d'adresse) : ils peuvent brouiller le son du micro.</p>
     </div>
     <div class="chant-settings">
@@ -7456,6 +7474,15 @@ function creerJeu(o){
     if (await activerMicro()) lancer();
     else dire('Le micro n\'est pas disponible : autorise-le dans la barre d\'adresse du navigateur, puis réessaie.', 'ko');
   });
+  /* une nouvelle question tout de suite (la note qu'on vient de choisir) :
+     le jeu démarre s'il était au repos. Sans micro, la note joue quand même
+     — on l'entend, on la chante, seule la jauge manque. */
+  async function nouvelle(){
+    if (phase !== 'repos') return question();
+    if (await activerMicro()) return lancer();
+    o.tirer(); jouerNote(o.cible());
+    dire('Le micro n\'est pas disponible : la note joue, mais je ne peux pas t\'écouter.', 'ko');
+  }
   btnReplay.addEventListener('click', () => { if (phase !== 'repos') ecouter(o.notes()); });
   btnNext.addEventListener('click', () => { if (phase !== 'repos'){ stats.serie = 0; hud(); question(); } });
   if (btnIndice) btnIndice.addEventListener('click', () => {
@@ -7464,7 +7491,7 @@ function creerJeu(o){
   hud();
 
   const jeu = {
-    trame, arreter, lancer, aToi,
+    trame, arreter, lancer, aToi, nouvelle,
     niveau(n){ vuEl.style.width = n; },
     get phase(){ return phase; },
     get stats(){ return stats; },
@@ -7573,12 +7600,45 @@ const placer = (function(){
   modeSel.addEventListener('change', rendreJauge);
   octaveChk.addEventListener('change', rendreJauge);
 
-  return creerJeu({
+  /* La note choisie : « je veux un D », et c'est un D qui joue, à chaque
+     question, jusqu'à ce qu'on repasse au hasard. Demandé le 20 décembre
+     2026. Elle se place dans la voix choisie, au plus près de son milieu
+     (une voix couvre une douzième, un D y est souvent deux fois). */
+  let choix = null;                         /* 0 = C … 11 = B ; null = au hasard */
+  function midiPour(pc){
+    const { lo, hi } = tessiture(), centre = (lo + hi) / 2;
+    const hors = m => Math.max(0, lo - m, m - hi);
+    let best = null;
+    for (let m = lo - 11; m <= hi + 11; m++){
+      if (((m % 12) + 12) % 12 !== pc) continue;
+      if (best == null || hors(m) < hors(best) || (hors(m) === hors(best) && Math.abs(m - centre) < Math.abs(best - centre))) best = m;
+    }
+    return best;
+  }
+  const choixBox = $('placer-choix');
+  CHROMA.forEach((nom, pc) => {
+    const b = document.createElement('button');
+    const n = nomNote(60 + pc);
+    b.type = 'button'; b.className = 'note'; b.dataset.pc = pc;
+    b.style.setProperty('--c', n.couleur);
+    b.innerHTML = n.lettre + n.alt;
+    b.title = SOLFEGE[pc];
+    b.setAttribute('aria-label', n.lettre + n.alt + ' (' + SOLFEGE[pc] + ')');
+    b.setAttribute('aria-pressed', 'false');
+    choixBox.appendChild(b);
+  });
+  function marquerChoix(){
+    for (const b of choixBox.querySelectorAll('button'))
+      b.setAttribute('aria-pressed', String(b.dataset.pc === (choix == null ? '' : String(choix))));
+  }
+
+  const jeu = creerJeu({
     id:'placer', disqueSource:disque, disqueBut:disque,
     tirer(){
       const { lo, hi } = tessiture();
       let m;
-      do { m = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (cible && m === cible.midi && hi > lo);
+      if (choix != null) m = midiPour(choix);
+      else do { m = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (cible && m === cible.midi && hi > lo);
       cible = nomNote(m);
       disque.style.setProperty('--c', cible.couleur);
       noteEl.innerHTML = htmlNote(cible);
@@ -7623,6 +7683,17 @@ const placer = (function(){
     consigneEcoute: () => 'Écoute bien la note.',
     consigneChant: () => 'Chante la note et tiens-la dans le vert.',
   });
+
+  /* une note choisie joue tout de suite ; « au hasard » attend la suite */
+  choixBox.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    choix = b.dataset.pc === '' ? null : +b.dataset.pc;
+    marquerChoix();
+    if (choix != null || jeu.phase !== 'repos') jeu.nouvelle();
+  });
+  jeu.choix = () => choix;
+  return jeu;
 })();
 
 /* ============ 2. LES INTERVALLES ============ */
@@ -7786,6 +7857,13 @@ const testeur = (function(){
   const PRISES = 90;                        /* ≈ 1,5 s de trames voisées */
   let etape = null, prises = [], debut = 0, grave = null;
 
+  /* La note reste affichée après qu'on s'est tu, jusqu'à la suivante : on
+     n'a pas le temps de la lire pendant qu'on chante. Demandé le
+     20 décembre 2026. Celle qui reste est la médiane de toute la phrase
+     tenue — pas la dernière trame, qui glisse souvent en retombant. Un
+     trou de moins d'un quart de seconde ne coupe pas la phrase. */
+  const TROU = 250;
+  let phrase = [], tDerniere = -Infinity;
   function afficher(lecture){
     if (!lecture){ noteEl.textContent = '—'; noteEl.style.color = ''; hzEl.textContent = ''; return; }
     const n = nomNote(Math.round(lecture.midi));
@@ -7793,6 +7871,22 @@ const testeur = (function(){
     noteEl.style.color = n.couleur;
     hzEl.textContent = lecture.freq ? Math.round(lecture.freq) + ' Hz' : '';
   }
+  function suivre(lecture, now){
+    if (lecture){
+      if (now - tDerniere > TROU) phrase = [];
+      phrase.push(lecture);
+      if (phrase.length > 300) phrase.shift();
+      tDerniere = now;
+      lu.classList.remove('tenue');
+      return afficher(lecture);
+    }
+    if (!phrase.length || lu.classList.contains('tenue')) return;
+    const midi = mediane(phrase.map(l => l.midi));
+    const freqs = phrase.map(l => l.freq).filter(f => f);
+    afficher({ midi, freq: freqs.length ? mediane(freqs) : 0 });
+    lu.classList.add('tenue');
+  }
+  function effacer(){ phrase = []; tDerniere = -Infinity; lu.classList.remove('tenue'); afficher(null); }
   function demarrer(e, now){
     etape = e; prises = []; debut = now;
     msg.innerHTML = e === 'grave'
@@ -7805,7 +7899,7 @@ const testeur = (function(){
     msg.innerHTML = html;
   }
   function trame(lecture, now){
-    afficher(lecture);
+    suivre(lecture, now);
     if (!etape) return;
     if (lecture) prises.push(lecture.midi);
     if (prises.length < PRISES){
@@ -7822,7 +7916,7 @@ const testeur = (function(){
   }
   function couper(){
     if (etape) finir(MSG_DEFAUT);
-    if (micEtat !== 'on') afficher(null);
+    if (micEtat !== 'on') effacer();
   }
   btn.addEventListener('click', async () => {
     if (etape) return couper();

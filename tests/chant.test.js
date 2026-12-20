@@ -790,3 +790,90 @@ test("« Trouver ma voix » refuse un écart de moins d'une quinte", () => {
   assert.match(doc.getElementById('chant-test-msg').textContent, /quinte/);
   assert.equal(doc.getElementById('chant-voix').value, 'tenor');
 });
+
+/* ---------- la note reste affichée, la note choisie (20 décembre 2026) ---------- */
+
+test("le test du micro : la note chantée reste affichée après le silence, jusqu'à la suivante", () => {
+  const { doc, win, jsErrors } = load();
+  openTab(doc, 'chant');
+  const { testeur } = win.chant;
+  const lu = doc.getElementById('chant-lu'), note = lu.querySelector('.note'), hz = lu.querySelector('.hz');
+  let t = 0;
+  /* on arrive en glissant sur D3, on tient, et on retombe en se taisant */
+  for (let i = 0; i < 10; i++, t += 16) testeur.trame({ midi: 47 + i * 0.3, freq: 0 }, t);
+  for (let i = 0; i < 40; i++, t += 16) testeur.trame({ midi: 50.1, freq: 147 }, t);
+  for (let i = 0; i < 4; i++, t += 16) testeur.trame({ midi: 48.6 - i * 0.5, freq: 135 }, t);
+  assert.equal(note.textContent, 'B2', 'pendant le chant, la note suit la voix');
+  for (let i = 0; i < 300; i++, t += 16) testeur.trame(null, t);
+  assert.equal(note.textContent, 'D3', 'la note tenue reste, pas la retombée');
+  assert.equal(hz.textContent, '147 Hz');
+  assert.ok(lu.classList.contains('tenue'));
+  /* un trou bref ne coupe pas la phrase */
+  for (let i = 0; i < 40; i++, t += 16) testeur.trame({ midi: 57, freq: 220 }, t);
+  for (let i = 0; i < 5; i++, t += 16) testeur.trame(null, t);
+  for (let i = 0; i < 40; i++, t += 16) testeur.trame({ midi: 57.1, freq: 221 }, t);
+  for (let i = 0; i < 60; i++, t += 16) testeur.trame(null, t);
+  assert.equal(note.textContent, 'A3', 'la note suivante remplace la précédente');
+  assert.equal(lu.classList.contains('tenue'), true);
+  /* le micro coupé efface l'affichage */
+  testeur.couper();
+  assert.equal(note.textContent, '—');
+  assert.deepEqual(jsErrors, []);
+});
+
+test("placer la note : on choisit la note, elle joue tout de suite et revient à chaque question", () => {
+  const { doc, win, jsErrors } = load();
+  openTab(doc, 'chant');
+  const { placer, nomNote } = win.chant;
+  const box = doc.getElementById('placer-choix');
+  assert.equal(isVisible(box), true, 'le choix de la note n\'est pas visible');
+  const boutons = [...box.querySelectorAll('button')];
+  /* au hasard, puis les douze notes en lettres, chacune à sa couleur */
+  assert.deepEqual(boutons.map(b => b.textContent),
+    ['au hasard', 'C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']);
+  assert.equal(boutons[3].title, 'ré');
+  assert.equal(boutons[3].style.getPropertyValue('--c'), win.NOTE_COLORS.D);
+  assert.equal(boutons[0].getAttribute('aria-pressed'), 'true');
+
+  placer.lancer();
+  boutons[3].click();                       /* « je veux un D » */
+  assert.equal(placer.choix(), 2);
+  assert.equal(boutons[3].getAttribute('aria-pressed'), 'true');
+  assert.equal(boutons[0].getAttribute('aria-pressed'), 'false');
+  assert.equal(placer.phase, 'ecoute');
+  /* ténor C3 → G4 : le D le plus près du milieu est D4 */
+  assert.equal(placer.question.en, 'D4');
+  assert.equal(doc.getElementById('placer-note').textContent, 'D4');
+  for (let k = 0; k < 5; k++){
+    doc.getElementById('placer-next').click();
+    assert.equal(placer.question.en, 'D4');
+  }
+  /* la voix de basse (E2 → B3) : le D se place dans la basse */
+  const voix = doc.getElementById('chant-voix');
+  voix.value = 'basse'; voix.dispatchEvent(new win.Event('change'));
+  doc.getElementById('placer-next').click();
+  assert.equal(placer.question.en, 'D3');
+  /* retour au hasard : n'importe quelle note de la voix */
+  boutons[0].click();
+  assert.equal(placer.choix(), null);
+  const vus = new Set();
+  for (let k = 0; k < 40; k++){ doc.getElementById('placer-next').click(); vus.add(placer.question.midi); }
+  assert.ok(vus.size > 3, 'au hasard ne varie pas');
+  for (const m of vus) assert.ok(m >= 40 && m <= 59, nomNote(m).en);
+  placer.arreter();
+  assert.deepEqual(jsErrors, []);
+});
+
+test("placer la note : une note choisie au repos joue même sans micro", async () => {
+  const { doc, win, jsErrors } = load();
+  openTab(doc, 'chant');
+  const { placer } = win.chant;
+  const g = [...doc.querySelectorAll('#placer-choix button')].find(b => b.textContent === 'G');
+  g.click();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(placer.question.en, 'G3');
+  assert.equal(doc.getElementById('placer-note').textContent, 'G3');
+  assert.match(doc.getElementById('placer-msg').textContent, /micro/);
+  assert.equal(placer.phase, 'repos');
+  assert.deepEqual(jsErrors, []);
+});

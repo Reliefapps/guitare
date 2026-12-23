@@ -3,13 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, isVisible, openTab } = require('./helpers');
 
-/* ============ la section 5 de l'onglet théorie : les boîtes 1, 4 et 5 de A mineur ============ */
+/* ============ la section 6 de l'onglet théorie : les boîtes 1, 4 et 5 de A mineur ============ */
 
 const CHROMA = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 /* les six cordes de haut en bas, en demi-tons absolus : Mi aigu → Mi grave */
 const CORDES = [64, 59, 55, 50, 45, 40];
 const FRETS = 12;          /* les manches des boîtes */
-const FRETS_JEU = 15;      /* celui du jeu « Où poser la boîte » */
 const PENTA = ['A', 'C', 'D', 'E', 'G'];
 /* chaque degré de la pentatonique mineure, en demi-tons depuis la fondamentale */
 const DEMI = { '1':0, '♭3':3, '4':5, '5':7, '♭7':10 };
@@ -22,29 +21,30 @@ function pastilles(doc, id){
 }
 const visibles = ps => ps.filter(p => p.g.style.display !== 'none');
 
-test('la section 5 et son entrée de sommaire sont visibles dans Théorie, et nulle part ailleurs', () => {
+test('la section 6 et son entrée de sommaire sont visibles dans Théorie, et nulle part ailleurs', () => {
   const { doc } = load();
   const sec = doc.getElementById('boites');
   const lien = doc.querySelector('#page-theorie nav.sticky a[href="#boites"]');
   assert.ok(sec, 'section #boites absente');
   assert.ok(lien, 'entrée de sommaire absente');
-  assert.equal(lien.textContent, '5 · Les boîtes 1, 4 et 5');
+  assert.equal(lien.textContent, '6 · Les boîtes 1, 4 et 5');
   assert.equal(isVisible(sec), false);
-  for (const page of ['basse', 'malaguena', 'library']){
+  for (const page of ['basse', 'guitare', 'library']){
     openTab(doc, page);
     assert.equal(isVisible(sec), false, 'section visible depuis ' + page);
   }
   openTab(doc, 'theorie');
   assert.equal(isVisible(sec), true);
   assert.equal(isVisible(lien), true);
-  assert.equal(sec.querySelector('.sec-num').textContent, '5');
+  assert.equal(sec.querySelector('.sec-num').textContent, '6');
   assert.equal(sec.querySelector('h2').textContent, 'A mineur : les boîtes 1, 4 et 5');
-  /* les dates des deux cours, et la piste avant les boîtes, avant l'exercice, avant la consigne de travail */
+  /* les dates des deux cours, et la piste avant les boîtes; l'exercice sur la piste et la
+     consigne du 28 septembre ont été retirés le 23 décembre 2026 */
   assert.match(sec.querySelector('.hint').textContent, /21 septembre 2026/);
   assert.match(sec.querySelector('.hint').textContent, /28 septembre 2026/);
   assert.match(sec.querySelector('.hint').textContent, /boîte 5.*cases 2 à 5/);
   const ordre = [...sec.querySelectorAll('.track-card, .tab-block, .exo-consignes, .callout')].map(n => n.id || n.className);
-  assert.deepEqual(ordre, ['boites-track', 'boite-1', 'boite-4', 'boite-5', 'prog-legend exo-consignes', 'boites-technique', 'callout']);
+  assert.deepEqual(ordre, ['boites-track', 'boite-1', 'boite-4', 'boite-5', 'callout']);
 });
 
 test('la piste d\'improvisation du cours s\'ouvre dans un nouvel onglet', () => {
@@ -134,56 +134,14 @@ test('les boîtes 4, 5 et 1 se suivent sans trou : chaque frontière est une col
   assert.deepEqual(colonne('boite-svg-1', 5), droite5);
 });
 
-test('l\'exercice se travaille sur la piste, une boîte à la fois, puis les trois', () => {
-  const { doc } = ouvre();
-  const etapes = [...doc.querySelectorAll('#boites .exo-consignes:not(#boites-technique) .exo-steps li')];
-  assert.equal(etapes.length, 7);
-  etapes.forEach(li => assert.equal(isVisible(li), true));
-  assert.match(etapes[0].textContent, /boîte 1/);
-  assert.match(etapes[1].textContent, /boîte 4.*Cases 0 à 3/);
-  assert.match(etapes[2].textContent, /boîte 5.*Cases 2 à 5/);
-  assert.match(etapes[3].textContent, /Improvise dans la boîte 1/);
-  assert.match(etapes[4].textContent, /Improvise dans la boîte 4/);
-  assert.match(etapes[5].textContent, /Improvise dans la boîte 5/);
-  assert.match(etapes[6].textContent, /Passe de l'une à l'autre/);
-  assert.match(etapes[6].textContent, /boîte 4.*boîte 5.*boîte 1/);
-});
-
-test('la consigne du cours du 28 septembre : par cœur, puis en picking et au médiator', () => {
-  const { doc } = ouvre();
-  const bloc = doc.getElementById('boites-technique');
-  assert.ok(bloc, 'consigne de travail absente');
-  assert.equal(isVisible(bloc), true);
-  assert.match(bloc.querySelector('strong').textContent, /28 septembre 2026/);
-  const etapes = [...bloc.querySelectorAll('.exo-steps li')];
-  assert.equal(etapes.length, 3);
-  etapes.forEach(li => assert.equal(isVisible(li), true));
-  assert.match(etapes[0].textContent, /Par cœur, avant tout/);
-  assert.match(etapes[1].textContent, /picking/);
-  assert.match(etapes[2].textContent, /médiator.*barre du fond/);
-  /* le picking renvoie aux arpèges de la fiche guitare, qui existent */
-  const lien = etapes[1].querySelector('a[data-goto="guitare"][data-anchor="arpeges"]');
-  assert.ok(lien, 'lien vers les arpèges absent');
-  assert.equal(doc.getElementById('arpeges').closest('.page').id, 'page-guitare');
-});
-
-test('l\'encadré mène au jeu de la section 4 et aux gammes de La', () => {
+test('l\'encadré mène à la transposition et aux gammes de La', () => {
   const { doc } = ouvre();
   const callout = doc.querySelector('#boites .callout');
-  const versJeu = callout.querySelector('a[href="#box-zone"]');
-  assert.ok(versJeu, 'lien vers « Où poser la boîte » absent');
-  assert.ok(doc.getElementById('box-zone'));
-  /* les gammes de La sont désormais dans la même page, section 2 */
+  assert.ok(callout.querySelector('a[href="#transposer"]'), 'lien vers la transposition absent');
+  assert.equal(isVisible(doc.getElementById('transposer')), true);
+  /* les gammes de La sont désormais dans la même page, section 3 */
   const versGammes = callout.querySelector('a[href="#gammes"]');
   assert.ok(versGammes, 'lien vers les gammes de La absent');
   assert.equal(doc.getElementById('gammes').closest('.page').id, 'page-theorie');
   assert.equal(isVisible(doc.getElementById('gammes')), true);
-});
-
-test('la section 5 ne touche pas au jeu « Où poser la boîte » de la section 4', () => {
-  const { doc } = ouvre();
-  const ps = [...doc.querySelectorAll('#box-fretboard .note-g')];
-  assert.equal(ps.length, 6 * (FRETS_JEU + 1));
-  assert.equal(doc.querySelectorAll('#box-fretboard [data-box]').length, 0);
-  assert.equal(ps.every(g => g.style.display === ''), true);
 });

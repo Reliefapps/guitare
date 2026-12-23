@@ -5,7 +5,7 @@ const { load, isVisible, openTab } = require('./helpers');
 
 /* ============ le sommaire latéral de l'onglet théorie, comme ceux de la guitare et de la basse ============ */
 
-const SECTIONS = ['construire', 'gammes', 'triades', 'penta', 'boites', 'jeu', 'transposer', 'octaves', 'modes'];
+const SECTIONS = ['construire', 'jeu', 'gammes', 'triades', 'penta', 'boites', 'transposer', 'octaves', 'modes'];
 
 test('le menu latéral de la théorie existe, dans sa page, et ne se mélange pas aux autres', () => {
   const { doc } = load();
@@ -36,14 +36,14 @@ test('le premier niveau suit le sommaire collant : mêmes sections, mêmes numé
   });
 });
 
-test('le second niveau mène aux gammes, aux deux jeux de la pentatonique et aux trois boîtes', () => {
+test('le second niveau mène aux gammes, au jeu de la relative et aux trois boîtes', () => {
   const { doc } = load();
   const lvl2 = [...doc.querySelectorAll('#sidenav-links-theorie a.lvl2')].map(a => a.getAttribute('href'));
   assert.deepEqual(lvl2, [
     '#gamme-mineur-ouverte', '#gamme-mineur-fermee', '#gamme-majeur-ouverte', '#gamme-majeur-fermee',
-    '#rel-zone', '#box-zone',
-    '#boite-1', '#boite-4', '#boite-5', '#boites-technique',
-    '#tr-zone', '#trq-zone', '#tr-methode',
+    '#rel-zone',
+    '#boite-1', '#boite-4', '#boite-5',
+    '#tr-zone',
     '#oc-zone', '#ocq-zone', '#oc-exos',
     '#mode-b-dorien',
   ]);

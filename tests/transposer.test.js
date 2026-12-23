@@ -32,7 +32,6 @@ function lireManche(doc, svgId, frets){
       nomVisible: n.g.querySelector('text').style.display !== 'none' }));
 }
 const cases = notes => notes.map(n => n.corde + ':' + n.fret).sort();
-const clicSVG = (win, el) => el.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
 function choisir(win, select, valeur){
   select.value = valeur;
   select.dispatchEvent(new win.Event('change', { bubbles: true }));
@@ -52,10 +51,10 @@ test('la section Transposer est dans la théorie, rendue et visible, avec la con
   const regle = sec.querySelector('.rule').textContent;
   assert.match(regle, /toutes les formes/);
   for (const ton of ['Gm', 'Bm', 'Cm', 'Em', 'F♯m']) assert.ok(regle.includes(ton), ton);
-  for (const id of ['tr-zone', 'trq-zone', 'tr-methode']){
-    assert.equal(isVisible(doc.getElementById(id)), true, id + ' rendu mais pas visible');
-  }
-  assert.equal(doc.querySelectorAll('#tr-methode .exo-steps li').length, 5);
+  assert.equal(isVisible(doc.getElementById('tr-zone')), true);
+  /* l'entraînement et le mode d'emploi, retirés le 23 décembre 2026 : jamais utilisés */
+  for (const id of ['trq-zone', 'tr-methode']) assert.equal(doc.getElementById(id), null, id);
+  assert.equal(sec.querySelectorAll('.callout, .exo-consignes').length, 0);
 });
 
 test('les formes proposées sont celles des cours, et rien d\'autre', () => {
@@ -83,7 +82,7 @@ test('chaque forme, dans sa tonalité de cours, reproduit la fiche basse case pa
   }
 });
 
-test('les trois boîtes de guitare, en Am, sont celles de la section 5', () => {
+test('les trois boîtes de guitare, en Am, sont celles de la section 6', () => {
   const { doc, win } = load();
   for (const [id, boite] of [['g-1', '1'], ['g-4', '4'], ['g-5', '5']]){
     const f = tr(win).FORMES.find(x => x.id === id);
@@ -244,101 +243,4 @@ test("l'atelier passe à la guitare : les trois boîtes, sur un manche à six co
   bBasse.click();
   assert.equal(zone.dataset.instr, 'basse');
   assert.equal(isVisible(doc.getElementById('tr-fb-basse')), true);
-});
-
-test("l'entraînement « poser la forme » : seule la bonne corde répond, la bonne case fait apparaître la forme", () => {
-  const { doc, win } = load();
-  openTab(doc, 'theorie');
-  const zone = doc.getElementById('trq-zone');
-  choisir(win, doc.getElementById('trq-exo'), 'poser');
-  choisir(win, doc.getElementById('trq-forme'), 'b-e1');
-  assert.equal(zone.dataset.exo, 'poser');
-  assert.equal(zone.dataset.forme, 'b-e1');
-  assert.equal(isVisible(doc.getElementById('trq-fb-basse')), true);
-  assert.equal(isVisible(doc.getElementById('trq-fb-guitare')), false);
-  const root = zone.dataset.root, f0 = +zone.dataset.case;
-  assert.match(doc.getElementById('trq-prompt').textContent,
-    new RegExp('Basse · Forme n° 1 · corde de E — pose-la en ' + root + 'm : clique la fondamentale sur la corde de E'));
-  const L = 19;
-  const dots = [...doc.querySelectorAll('#trq-fb-basse .note-g')];
-  const at = (corde, fret) => dots[corde * L + fret];
-  /* rien n'est nommé tant qu'on n'a pas trouvé */
-  dots.forEach(g => assert.equal(g.querySelector('text').style.display, 'none'));
-  assert.equal(dots.filter(g => g.classList.contains('cible')).length, L, 'la corde de E entière est cliquable');
-  /* une autre corde : sans effet */
-  clicSVG(win, at(2, f0));
-  assert.equal(doc.getElementById('trq-feedback').textContent, '');
-  /* une mauvaise case : on cherche encore */
-  const faux = (f0 + 1) % 12;
-  clicSVG(win, at(3, faux));
-  assert.match(doc.getElementById('trq-feedback').textContent, new RegExp('^✗ Case ' + faux + ','));
-  assert.equal(lireManche(doc, 'trq-fb-basse', 18).length, 0);
-  /* la bonne : la forme apparaît, nommée, et le score compte l'essai raté */
-  clicSVG(win, at(3, f0));
-  assert.match(doc.getElementById('trq-feedback').textContent, new RegExp('^✓ ' + root + 'm : fondamentale sur la corde de E, case ' + f0));
-  assert.equal(doc.getElementById('trq-feedback').classList.contains('juste'), false, 'trouvé au deuxième essai : pas un point');
-  assert.equal(doc.getElementById('trq-score').textContent, '0 / 1');
-  const forme = lireManche(doc, 'trq-fb-basse', 18);
-  assert.equal(forme.length, 9);
-  assert.ok(forme.some(n => n.corde === 3 && n.fret === f0 && n.deg === '1' && n.cercle));
-  /* question suivante, trouvée du premier coup */
-  doc.getElementById('trq-new').click();
-  clicSVG(win, at(3, +zone.dataset.case));
-  assert.equal(doc.getElementById('trq-score').textContent, '1 / 2');
-  assert.equal(doc.getElementById('trq-feedback').classList.contains('juste'), true);
-});
-
-test("l'entraînement « nommer la tonalité » : la forme est muette, la réponse la révèle", () => {
-  const { doc, win } = load();
-  openTab(doc, 'theorie');
-  const zone = doc.getElementById('trq-zone');
-  choisir(win, doc.getElementById('trq-exo'), 'nommer');
-  choisir(win, doc.getElementById('trq-forme'), 'g-1');
-  assert.equal(zone.dataset.exo, 'nommer');
-  assert.equal(isVisible(doc.getElementById('trq-fb-guitare')), true);
-  assert.equal(isVisible(doc.getElementById('trq-fb-basse')), false);
-  const muette = lireManche(doc, 'trq-fb-guitare', 15);
-  assert.equal(muette.length, 12);
-  muette.forEach(n => {
-    assert.equal(n.nomVisible, false, 'le nom des notes est caché');
-    assert.equal(n.note, '');
-    assert.equal(n.cercle, n.deg === '1', 'seule la fondamentale est cerclée');
-  });
-  const tons = [...doc.querySelectorAll('#trq-palette .quiz-note-btn')];
-  assert.equal(tons.length, 12);
-  /* une mauvaise réponse : la bonne est montrée, la forme se nomme */
-  const root = zone.dataset.root;
-  const mauvais = tons.find(b => b.dataset.ton !== root);
-  mauvais.click();
-  assert.equal(mauvais.classList.contains('wrong'), true);
-  assert.equal(tons.find(b => b.dataset.ton === root).classList.contains('correct'), true);
-  assert.match(doc.getElementById('trq-feedback').textContent, new RegExp("^✗ C'était " + root + 'm'));
-  assert.equal(doc.getElementById('trq-score').textContent, '0 / 1');
-  lireManche(doc, 'trq-fb-guitare', 15).forEach(n => assert.equal(n.nomVisible, true));
-  /* la suivante, juste */
-  doc.getElementById('trq-new').click();
-  [...doc.querySelectorAll('#trq-palette .quiz-note-btn')].find(b => b.dataset.ton === zone.dataset.root).click();
-  assert.equal(doc.getElementById('trq-score').textContent, '1 / 2');
-  assert.match(doc.getElementById('trq-feedback').textContent, /^✓ /);
-});
-
-test("l'entraînement tire ses questions dans l'instrument choisi", () => {
-  const { doc, win } = load();
-  openTab(doc, 'theorie');
-  const zone = doc.getElementById('trq-zone');
-  const sel = doc.getElementById('trq-forme');
-  assert.deepEqual([...sel.options].slice(0, 3).map(o => o.value), ['', 'basse', 'guitare']);
-  assert.equal(sel.options.length, 3 + 11);
-  choisir(win, sel, 'guitare');
-  for (let i = 0; i < 12; i++){
-    doc.getElementById('trq-new').click();
-    assert.equal(zone.dataset.instr, 'guitare');
-    assert.match(zone.dataset.forme, /^g-/);
-  }
-  choisir(win, sel, 'basse');
-  for (let i = 0; i < 12; i++){
-    doc.getElementById('trq-new').click();
-    assert.equal(zone.dataset.instr, 'basse');
-    assert.match(zone.dataset.forme, /^b-/);
-  }
 });

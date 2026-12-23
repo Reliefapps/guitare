@@ -14,9 +14,10 @@ d'audio n'ont rien à faire dans le HTML. De même, la piste de batterie envoyé
 par le prof est dans `basse/`. Rien de ce qui interdit le partage
 (copies Musescore nominatives, par exemple) n'y entre : le site est public.
 
-Six onglets, un `<div class="page">` chacun, bascule sans rechargement
-(`#/guitare`, `#/basse`, `#/malaguena`, `#/theorie`, `#/chant`, `#/library`). Chaque page a
-son propre IIFE `<script>` ; `NOTE_COLORS` est volontairement redéclaré dans
+Sept onglets, un `<div class="page">` chacun, bascule sans rechargement
+(`#/travail`, `#/guitare`, `#/basse`, `#/chorale`, `#/voix`, `#/theorie`, `#/library`).
+Les anciennes adresses `#/chant` et `#/malaguena` redirigent (`ANCIENS`). Chorale et
+Voix partagent un même script. Chaque page a son propre IIFE `<script>` ; `NOTE_COLORS` est volontairement redéclaré dans
 chacun plutôt que partagé.
 
 ## Les conventions à respecter
@@ -29,6 +30,9 @@ chacun plutôt que partagé.
 - **Le contenu vient des cours**, transcrits depuis Wispr Flow. Ne rien inventer
   que le prof n'a pas dit : tempos, nombre de mesures, doigtés. Citer la date du
   cours dans la section ajoutée.
+- **Après chaque cours, réécrire « À travailler »** (`#page-travail`, la page
+  d'accueil) : une carte par instrument, courte, avec un lien vers l'exercice.
+  La basse garde sa propre routine (`#routine`) dans sa fiche.
 - **Tout est en français**, y compris les commentaires du code et les messages
   de commit.
 - Les sections sont numérotées à la main (`.sec-num`) dans trois endroits qui

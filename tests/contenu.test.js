@@ -260,6 +260,7 @@ test('le mode quiz et les dièses fonctionnent sur le manche de la basse', () =>
 
 test('le manche de la guitare est toujours rendu après extraction du composant', () => {
   const { doc } = load();
+  openTab(doc, 'guitare');
   const fb = doc.getElementById('fretboard');
   assert.equal(isVisible(fb), true);
   assert.equal(fb.querySelectorAll('.note-g').length, 6 * 13);

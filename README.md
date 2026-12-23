@@ -8,15 +8,16 @@ page.
 
 ## Le contenu
 
-Le site est organisé en six onglets :
+Le site est organisé en sept onglets :
 
 | Onglet | Contenu |
 | --- | --- |
-| 🎸 **Guitare** | Les notes sur le manche, les accords ouverts, les barrés (deux formes), les rythmiques, les exercices, les progressions, les arpèges, et l'intro de Just Like Heaven (The Cure) : les accords, la rythmique avec un lecteur qui la joue au tempo choisi, le riff. |
+| ✅ **À travailler** | La page d'accueil : quoi travailler en ce moment, une carte par instrument, avec les liens vers les exercices. |
+| 🎸 **Guitare** | Les notes sur le manche, les accords ouverts, les barrés (deux formes), les rythmiques, les exercices, les progressions, les arpèges, et l'intro de Just Like Heaven (The Cure) : les accords, la rythmique avec un lecteur qui la joue au tempo choisi, le riff. Et la Malagueña : l'enregistrement de référence et la partition complète. |
 | 🎵 **Basse** | Les pistes de batterie par tempo (60 à 180 bpm), les notes sur le manche, la routine quotidienne, les exercices de main d'attaque (croisement de cordes, arpèges, cordes alternées, sauts d'octave), l'improvisation sur la piste Am / G du cours (les deux formes d'arpège, mineure et majeure, avec leurs degrés), les croches continues et l'araignée. |
-| 🪘 **Malagueña** | L'enregistrement de référence et la partition complète : les 4 pages se suivent au défilement, avec zoom, saut de page au clavier et téléchargement. |
-| 🎼 **Théorie** | Comment on construit une gamme — les intervalles W (un ton) et H (un demi-ton), A mineur et A majeur côte à côte — puis les deux gammes de La sur le manche (deux octaves, position ouverte et position fermée). Comment on construit un accord — on saute une note sur deux dans la gamme (A C E → Am, puis Am7). La pentatonique — la gamme mineure moins le 2ᵉ et le 6ᵉ degré — avec deux jeux : la relative majeure ou mineure, et poser la boîte position 1 sur le manche. Les boîtes 1, 4 et 5 de A mineur, chacune sur son manche, avec la piste d'improvisation du cours, un exercice pour les travailler et la consigne du prof : par cœur, en picking et au médiator. Et un seul jeu pour tout le chemin : la gamme, l'accord, la septième, la pentatonique, sur la même fondamentale. |
-| 🎤 **Chant** | Les chants de la chorale — Siyahamba, Les anges dans nos campagnes, White Sand, Les rêves sont en nous — avec un lecteur par chant (piste alto ou soprano) et la partition qui s'ouvre à côté pendant l'écoute ; puis deux jeux au micro pour placer la voix : tenir une note, chanter un intervalle. |
+| 🎼 **Théorie** | Le rappel des gammes mineure et majeure (W = un ton, H = un demi-ton), puis tout de suite le jeu : la gamme, l'accord, la septième, la pentatonique. Ensuite les positions des gammes de La, la construction des accords, la pentatonique et sa relative, les boîtes 1, 4 et 5, l'atelier pour transposer une forme, les trois octaves et les modes. |
+| 🎶 **Chorale** | Les chants, rangés par période, avec un lecteur par chant et la partition qui s'ouvre à côté pendant l'écoute. |
+| 🎤 **Voix** | Le cours de chant : les échauffements, les gammes de C, D et E majeur à chanter, puis deux jeux au micro pour placer la voix (tenir une note, chanter un intervalle), et les réglages. |
 | 📄 **Bibliothèque** | Les partitions et grilles d'accords, consultables directement dans la page : un onglet par document, pages qui se suivent au défilement, zoom et téléchargement. |
 
 Le fil conducteur : **une couleur par note**, la même partout — sur le manche,

@@ -701,7 +701,7 @@
   .prog-card .tab-note{padding-left:0; padding-right:0; min-height:22px;}
   .prog-card .tab-note.juste{color:var(--c-E);}
   .prog-card .tab-note.faux{color:var(--c-F);}
-  /* ================= section 4 : la pentatonique ================= */
+  /* ================= section 5 : la pentatonique ================= */
   /* les notes qu'on retire de la gamme */
   .scale-note.off{opacity:.25; text-decoration:line-through;}
   /* les notes cliquables du jeu « barre les deux intruses » */
@@ -739,6 +739,14 @@
   .quiz-note-btn.ton{min-width:46px;}
   .quiz-note-btn.ton.on{box-shadow:0 0 0 3px var(--ink);}
   .tr-info b{color:var(--ink);}
+
+  /* les gammes chantées : la lettre, le solfège et le chiffre empilés */
+  #gammes-chantees .scale-line{align-items:flex-start; margin-bottom:10px;}
+  #gammes-chantees .scale-int{margin-top:9px;}
+  .gc-note{display:inline-flex; flex-direction:column; align-items:center; gap:3px; min-width:44px;}
+  .gc-sol{font-size:12.5px; color:var(--ink-soft);}
+  .gc-deg{font-family:"Spline Sans Mono",monospace; font-size:13px;}
+  .gc-note.joue .scale-note{box-shadow:0 0 0 3px var(--ink);}
 
   /* ================= navigation principale ================= */
   .mainnav{
@@ -1084,32 +1092,28 @@
     .jeu-portee{width:140px; height:140px;}
   }
 
-  /* Dégradation en escalier de la barre d'onglets. Les seuils sont calculés
-     pour les six libellés actuels — le plus long, « Bibliothèque », pèse
-     12 caractères. Largeur d'un caractère ≈ 0,605 × la taille de police.
-       barre pleine   657 px (+ marque 144 + gouttières) → 859 px
-       barre compacte 516 px (+ marque courte  69)       → 643 px
-       barre d'icônes 286 px                             → 326 px
-     Chaque palier garde au moins 30 px de marge à son seuil bas — d'où 900,
-     680 et 540. (Recalculé le 29 septembre 2026 pour l'onglet « Chant ».) */
-  @media (max-width:900px){
+  /* Dégradation en escalier de la barre d'onglets : pleine, compacte, sans la
+     marque, puis en icônes seules. Les seuils dépendent des sept libellés
+     actuels : à revoir quand un onglet change de nom. (Recalculé le
+     23 décembre 2026, avec « À travailler », « Chorale » et « Voix ».) */
+  @media (max-width:1040px){
     .brand{font-size:13px;}
     .brand span{display:none;}
     .pagetab{padding:7px 9px; font-size:12.5px;}
     .pagetab .ic{display:none;}
   }
   /* la marque cède toute la largeur aux onglets */
-  @media (max-width:680px){
+  @media (max-width:800px){
     .brand{display:none;}
     .mainnav-inner{gap:0;}
     .pagetabs{margin-left:0; width:100%; justify-content:space-between;}
   }
-  /* six libellés ne tiennent plus, même resserrés : on passe en icône seule.
+  /* sept libellés ne tiennent plus, même resserrés : on passe en icône seule.
      Le nom reste porté par aria-label et title. */
-  @media (max-width:540px){
+  @media (max-width:700px){
     .pagetab .lbl{display:none;}
     .pagetab .ic{display:inline; font-size:17px;}
-    .pagetab{padding:7px 12px;}
+    .pagetab{padding:7px 9px;}
   }
 
 </style>
@@ -1120,17 +1124,87 @@
   <div class="mainnav-inner">
     <div class="brand">Mes fiches <span>· révision</span></div>
     <div class="pagetabs" role="tablist">
-      <button class="pagetab" role="tab" data-page="guitare" aria-selected="true" aria-label="Guitare" title="Guitare"><span class="ic">🎸</span><span class="lbl">Guitare</span></button>
+      <button class="pagetab" role="tab" data-page="travail" aria-selected="true" aria-label="À travailler" title="À travailler"><span class="ic">✅</span><span class="lbl">À travailler</span></button>
+      <button class="pagetab" role="tab" data-page="guitare" aria-selected="false" aria-label="Guitare" title="Guitare"><span class="ic">🎸</span><span class="lbl">Guitare</span></button>
       <button class="pagetab" role="tab" data-page="basse" aria-selected="false" aria-label="Basse" title="Basse"><span class="ic">🎵</span><span class="lbl">Basse</span></button>
-      <button class="pagetab" role="tab" data-page="malaguena" aria-selected="false" aria-label="Malagueña" title="Malagueña"><span class="ic">🪘</span><span class="lbl">Malagueña</span></button>
+      <button class="pagetab" role="tab" data-page="chorale" aria-selected="false" aria-label="Chorale" title="Chorale"><span class="ic">🎶</span><span class="lbl">Chorale</span></button>
+      <button class="pagetab" role="tab" data-page="voix" aria-selected="false" aria-label="Voix" title="Voix"><span class="ic">🎤</span><span class="lbl">Voix</span></button>
       <button class="pagetab" role="tab" data-page="theorie" aria-selected="false" aria-label="Théorie" title="Théorie"><span class="ic">🎼</span><span class="lbl">Théorie</span></button>
-      <button class="pagetab" role="tab" data-page="chant" aria-selected="false" aria-label="Chant" title="Chant"><span class="ic">🎤</span><span class="lbl">Chant</span></button>
       <button class="pagetab" role="tab" data-page="library" aria-selected="false" aria-label="Bibliothèque" title="Bibliothèque"><span class="ic">📄</span><span class="lbl">Bibliothèque</span></button>
     </div>
   </div>
 </nav>
 
-<div class="page" id="page-guitare" role="tabpanel" aria-label="Fiche guitare">
+<!-- La page d'accueil : quoi travailler en ce moment, instrument par
+     instrument. À réécrire après chaque cours (demandé le 23 décembre 2026).
+     La basse a sa propre routine, dans sa fiche : ici, juste le lien. -->
+<div class="page" id="page-travail" role="tabpanel" aria-label="À travailler">
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">À travailler · mis à jour le 23 décembre 2026</div>
+    <h1>Quoi bosser<br>en ce moment.</h1>
+  </div>
+</header>
+
+<section id="a-travailler">
+  <div class="wrap">
+    <div class="routine-grid">
+      <div class="routine-card" id="travail-guitare">
+        <div class="routine-time">🎸 guitare · la priorité</div>
+        <div class="routine-title">Les morceaux du concert de janvier</div>
+        <ul class="focus">
+          <li>Ils passent <b>avant tout le reste</b> jusqu'au concert.</li>
+        </ul>
+        <a class="routine-link" href="#/guitare" data-goto="guitare" data-anchor="jlh">Just Like Heaven →</a>
+        <a class="routine-link" href="#/guitare" data-goto="guitare" data-anchor="rythmiques">Les rythmiques →</a>
+      </div>
+      <div class="routine-card" id="travail-theorie">
+        <div class="routine-time">🎼 théorie · cours du 23 décembre</div>
+        <div class="routine-title">Quatre gammes majeures à compléter</div>
+        <ul class="focus">
+          <li>Sur la feuille envoyée par la prof, ajoute les <b>♯</b> ou les <b>♭</b> qui manquent.</li>
+          <li>Toujours la même recette : <b>W W H W W W H</b>.</li>
+          <li>La <b>quatrième</b> a un piège. Si tu bloques, vous la verrez au prochain cours.</li>
+        </ul>
+        <a class="routine-link" href="#/theorie" data-goto="theorie" data-anchor="jeu">S'entraîner avec le jeu →</a>
+      </div>
+      <div class="routine-card" id="travail-voix">
+        <div class="routine-time">🎤 voix · cours du 23 décembre</div>
+        <div class="routine-title">Échauffements et gammes chantées</div>
+        <ul class="focus">
+          <li>« Oh, I love to sing », puis « Ma Ma Ma Ma Pa Pa ».</li>
+          <li>Les gammes de <b>C</b>, <b>D</b> et <b>E</b> majeur, en solfège puis en chiffres.</li>
+        </ul>
+        <a class="routine-link" href="#/voix" data-goto="voix" data-anchor="echauffements">Les échauffements →</a>
+        <a class="routine-link" href="#/voix" data-goto="voix" data-anchor="gammes-chantees">Les gammes →</a>
+      </div>
+      <div class="routine-card" id="travail-chorale">
+        <div class="routine-time">🎶 chorale · période 2</div>
+        <div class="routine-title">Rock My Soul</div>
+        <ul class="focus">
+          <li>Du début jusqu'à <b>« at the door »</b>, en s'arrêtant aux points d'orgue.</li>
+          <li>À reprendre à part : <b>« can't get round it »</b>, qui monte au F.</li>
+          <li>La fin de « at the door » descend d'un <b>demi-ton</b> : le B est bémol.</li>
+        </ul>
+        <a class="routine-link" href="#/chorale" data-goto="chorale" data-anchor="chant-rock-my-soul">Écouter et lire →</a>
+      </div>
+      <div class="routine-card" id="travail-basse">
+        <div class="routine-time">🎵 basse · avec Santiago</div>
+        <div class="routine-title">La routine de la fiche basse</div>
+        <a class="routine-link" href="#/basse" data-goto="basse" data-anchor="routine">Voir la routine →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">À travailler ✅</div>
+</footer>
+
+</div>
+
+<div class="page" id="page-guitare" role="tabpanel" aria-label="Fiche guitare" hidden>
 
 
 <aside class="sidenav" aria-label="Sommaire détaillé">
@@ -1158,6 +1232,7 @@
     <a href="#progressions">6 · Les progressions</a>
     <a href="#arpeges">7 · Les arpèges</a>
     <a href="#jlh">8 · Just Like Heaven</a>
+    <a href="#malaguena">9 · Malagueña</a>
   </div>
 </nav>
 
@@ -1299,6 +1374,43 @@
     <div class="jlh-bloc" id="jlh-riff">
       <h3>Le riff — à la cinquième répétition</h3>
       <div class="tab-block" id="jlh-tab-block"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. MALAGUEÑA ================= -->
+<section id="malaguena">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">9</span><h2>Malagueña</h2></div>
+    <p class="hint">La partition en entier et l'enregistrement de référence. Traditionnel · transcription A. Franzi · <b>3/4</b> · 113 mesures · 3 sections + reprise.</p>
+    <div class="video-block">
+      <div class="video-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/3Kqgr01x1fI"
+                title="Malagueña — vidéo de référence"
+                loading="lazy" allowfullscreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <div class="video-legend">
+        <span>Écoute-la d'abord en entier, sans instrument : repère les sections et le retour du thème.</span>
+        <a href="https://www.youtube.com/watch?v=3Kqgr01x1fI" target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a>
+      </div>
+    </div>
+
+    <div class="viewer">
+      <div class="viewer-bar" id="mal-bar">
+        <button class="pgbtn ghost" id="mal-prev" aria-label="Page précédente">←</button>
+        <button class="pgbtn" data-p="0" aria-pressed="true">1</button>
+        <button class="pgbtn" data-p="1" aria-pressed="false">2</button>
+        <button class="pgbtn" data-p="2" aria-pressed="false">3</button>
+        <button class="pgbtn" data-p="3" aria-pressed="false">4</button>
+        <button class="pgbtn ghost" id="mal-next" aria-label="Page suivante">→</button>
+        <span class="viewer-spacer"></span>
+        <button class="pgbtn ghost" id="mal-zoom" aria-pressed="false">Zoom</button>
+        <a class="dl" id="mal-dl" href="#" download>Télécharger</a>
+      </div>
+      <div class="sheet" id="mal-sheet" tabindex="0" aria-label="Partition de la Malagueña, 4 pages"></div>
+      <p class="viewer-hint">Les quatre pages se suivent : <b>fais défiler</b> pour passer à la suivante. Les numéros et les flèches ← → du clavier sautent directement à une page. Le zoom agrandit la tablature ; fais défiler horizontalement pour suivre la portée.</p>
     </div>
   </div>
 </section>
@@ -1756,58 +1868,6 @@
 
 </div>
 
-<div class="page" id="page-malaguena" role="tabpanel" aria-label="Malagueña" hidden>
-
-<header class="hero">
-  <div class="wrap">
-    <div class="eyebrow">Partition · référence</div>
-    <h1>Malagueña.</h1>
-    <p class="lead">La partition en entier, page après page, et l'enregistrement de référence pour l'avoir dans l'oreille avant de la lire.</p>
-    <div class="tuning">Traditionnel · transcription A. Franzi · <b>3/4</b> · 113 mesures · 3 sections + reprise</div>
-  </div>
-</header>
-
-<section id="partition">
-  <div class="wrap">
-    <div class="video-block">
-      <div class="video-frame">
-        <iframe src="https://www.youtube-nocookie.com/embed/3Kqgr01x1fI"
-                title="Malagueña — vidéo de référence"
-                loading="lazy" allowfullscreen
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
-      <div class="video-legend">
-        <span>Écoute-la d'abord en entier, sans instrument : repère les sections et le retour du thème.</span>
-        <a href="https://www.youtube.com/watch?v=3Kqgr01x1fI" target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a>
-      </div>
-    </div>
-
-    <div class="viewer">
-      <div class="viewer-bar" id="mal-bar">
-        <button class="pgbtn ghost" id="mal-prev" aria-label="Page précédente">←</button>
-        <button class="pgbtn" data-p="0" aria-pressed="true">1</button>
-        <button class="pgbtn" data-p="1" aria-pressed="false">2</button>
-        <button class="pgbtn" data-p="2" aria-pressed="false">3</button>
-        <button class="pgbtn" data-p="3" aria-pressed="false">4</button>
-        <button class="pgbtn ghost" id="mal-next" aria-label="Page suivante">→</button>
-        <span class="viewer-spacer"></span>
-        <button class="pgbtn ghost" id="mal-zoom" aria-pressed="false">Zoom</button>
-        <a class="dl" id="mal-dl" href="#" download>Télécharger</a>
-      </div>
-      <div class="sheet" id="mal-sheet" tabindex="0" aria-label="Partition de la Malagueña, 4 pages"></div>
-      <p class="viewer-hint">Les quatre pages se suivent : <b>fais défiler</b> pour passer à la suivante. Les numéros et les flèches ← → du clavier sautent directement à une page. Le zoom agrandit la tablature ; fais défiler horizontalement pour suivre la portée.</p>
-    </div>
-
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">Malagueña · guide de travail</div>
-</footer>
-
-</div>
-
 <div class="page" id="page-theorie" role="tabpanel" aria-label="Théorie musicale" hidden>
 
 <aside class="sidenav" aria-label="Sommaire">
@@ -1826,11 +1886,11 @@
 <nav class="sticky" aria-label="Sommaire">
   <div class="wrap">
     <a href="#construire">1 · Construire une gamme</a>
-    <a href="#gammes">2 · Les gammes de La</a>
-    <a href="#triades">3 · Construire un accord</a>
-    <a href="#penta">4 · La pentatonique</a>
-    <a href="#boites">5 · Les boîtes 1, 4 et 5</a>
-    <a href="#jeu">6 · Le jeu</a>
+    <a href="#jeu">2 · Le jeu</a>
+    <a href="#gammes">3 · Les gammes de La</a>
+    <a href="#triades">4 · Construire un accord</a>
+    <a href="#penta">5 · La pentatonique</a>
+    <a href="#boites">6 · Les boîtes 1, 4 et 5</a>
     <a href="#transposer">7 · Transposer</a>
     <a href="#octaves">8 · Trois octaves</a>
     <a href="#modes">9 · Les modes</a>
@@ -1841,128 +1901,16 @@
 <section id="construire">
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">1</span><h2>Construire une gamme</h2></div>
-    <p class="hint">Les deux recettes, appliquées à partir de <b>A</b> — celles de ta feuille. Même point de départ, mais les demi-tons (<b>H</b>, en rouge) ne tombent pas au même endroit : trois notes changent, et tout le caractère avec.</p>
+    <p class="hint">Le rappel, à partir de <b>A</b> : <b>W</b> = un ton, <b>H</b> = un demi-ton.</p>
     <div id="scale-rows"></div>
-    <div class="prog-legend">
-      <b>Mineur :</b> W · H · W · W · H · W · W &nbsp;·&nbsp; <b>majeur :</b> W · W · H · W · W · W · H.
-      Entre A mineur et A majeur, trois notes montent d'un demi-ton : la <b>tierce</b> (C → C♯), la <b>sixte</b> (F → F♯) et la <b>septième</b> (G → G♯). C'est surtout la tierce qui fait la couleur : mineur = tierce à un ton et demi de la fondamentale, majeur = à deux tons.
-    </div>
   </div>
 </section>
 
-<!-- ================= 2. LES GAMMES DE LA ================= -->
-<section id="gammes">
-  <div class="wrap">
-    <div class="sec-head"><span class="sec-num">2</span><h2>Les gammes de La</h2></div>
-    <p class="hint">La même gamme dans ses deux couleurs : <b>mineure</b> (A B C D E F G) et <b>majeure</b> (A B C♯ D E F♯ G♯). Deux octaves complètes à chaque fois — du <b>A</b> grave (corde de La à vide, ou case 5 de la corde de Mi grave) au <b>A</b> aigu de la case 5 de la chanterelle — et deux positions par gamme : <b>ouverte</b>, avec les cordes à vide, et <b>fermée</b>, qui n'en utilise aucune et se déplace donc partout sur le manche. Les mêmes couleurs que partout ailleurs, le <b>A</b> est cerclé : c'est le début de chaque octave. Pourquoi ces notes-là ? Ce sont les deux recettes de la <a href="#construire">section 1</a>, W et H, posées sur le manche.</p>
-    <div id="gamme-list"></div>
-  </div>
-</section>
-
-<!-- ============ 3. CONSTRUIRE UN ACCORD ============ -->
-<section id="triades">
-  <div class="wrap">
-    <div class="sec-head"><span class="sec-num">3</span><h2>Construire un accord</h2></div>
-    <p class="hint">Une fois la gamme posée, l'accord se lit dedans : on part de la fondamentale et on <b>saute une note sur deux</b>. Trois notes, c'est une <b>triade</b> — l'accord de base, celui qu'on note <b>Am</b> ou <b>C</b>. On continue d'empiler dans le même sens et on obtient les accords de <b>septième</b>. Compter en degrés revient au même : on prend le <b>1</b>, on saute le 2, on prend le <b>3</b>, on saute le 4, on prend le <b>5</b>, on saute le 6, on prend le <b>7</b>.</p>
-    <div id="chord-rows"></div>
-    <div class="prog-legend">
-      <b>Le lien avec la basse :</b> ces trois notes jouées l'une après l'autre au lieu d'être plaquées ensemble, c'est un <b>arpège</b> — exactement ce que tu joues sur <a href="#/basse" data-goto="basse">la piste Am / G de la fiche basse</a>.
-      Et remarque que <b>A mineur</b> et <b>C majeur</b> ont les mêmes sept notes : l'une est la gamme relative de l'autre. Les deux accords sortent donc de la même gamme, ce qui explique qu'on les croise sans arrêt dans les mêmes morceaux.
-    </div>
-  </div>
-</section>
-
-<!-- ============ 4. LA PENTATONIQUE ============ -->
-<section id="penta">
-  <div class="wrap">
-    <div class="sec-head"><span class="sec-num">4</span><h2>La pentatonique</h2></div>
-    <p class="hint">Cinq notes au lieu de sept. La <b>pentatonique mineure</b>, c'est la gamme mineure naturelle de la section 1 <b>moins deux notes</b> : le <b>2ᵉ</b> et le <b>6ᵉ</b> degré. Sur A mineur, on enlève <b>B</b> et <b>F</b> : il reste <b>A · C · D · E · G</b>.</p>
-    <div id="penta-rows"></div>
-    <div class="prog-legend">
-      <b>Pourquoi ces deux-là ?</b> B et F sont les notes qui <b>bordent les demi-tons</b> de la gamme : B–C et E–F. Sans elles, il ne reste que des écarts de <b>W</b> ou de <b>W+H</b> (un ton et demi), plus aucun demi-ton — donc presque rien ne frotte avec les accords de la tonalité. C'est pour ça qu'on improvise dessus sans se poser de questions.
-      <div style="margin-top:8px">En degrés : <b>1 · ♭3 · 4 · 5 · ♭7</b> pour la mineure, <b>1 · 2 · 3 · 5 · 6</b> pour la majeure.</div>
-      <div style="margin-top:8px"><b>Le lien avec la section 3 :</b> la pentatonique de A mineur, c'est les quatre notes de <b>Am7</b> (A C E G) <b>plus le D</b>. L'accord est déjà dedans.</div>
-      <div style="margin-top:8px">La formule se pose sur <b>n'importe quelle fondamentale</b> — une lettre par degré, avec ♯ ou ♭ quand il faut :</div>
-      <div class="chord-out" id="penta-exemples"></div>
-    </div>
-
-    <p class="hint" id="rel-intro"><b>La relative.</b> À la fin de la section 3, on a vu que <b>A mineur</b> et <b>C majeur</b> ont les mêmes sept notes. Pareil pour les pentas : <b>A</b> mineure et <b>C</b> majeure, ce sont <b>les mêmes cinq notes</b>, avec un autre point de départ — la majeure commence un ton et demi au-dessus de la mineure. En pratique : un morceau en <b>G majeur</b>, et tu joues la boîte de <b>E mineur</b>.</p>
-    <div class="prog-card" id="rel-zone">
-      <div class="prog-title" id="rel-prompt"></div>
-      <div class="chord-line" id="rel-notes"></div>
-      <div class="quiz-palette" id="rel-palette"></div>
-      <div class="rel-compare" id="rel-compare"></div>
-      <div class="quiz-actions">
-        <button class="quiz-btn" type="button" id="rel-new">Nouvelle question →</button>
-        <span class="quiz-score" id="rel-score"></span>
-      </div>
-      <div class="tab-note" id="rel-feedback"></div>
-    </div>
-
-    <p class="hint" id="box-intro"><b>Où poser la boîte.</b> Une tonalité est annoncée. Clique <b>sa fondamentale sur la corde de E grave</b>, entre les cases 0 et 12 : c'est là que se pose la <b>boîte position 1</b> de la pentatonique mineure. La forme ne change jamais, elle glisse le long du manche.</p>
-    <div class="prog-card" id="box-zone">
-      <div class="prog-title" id="box-prompt"></div>
-      <div class="board-panel" style="margin-top:12px">
-        <div class="board-scroll">
-          <svg id="box-fretboard" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
-        </div>
-      </div>
-      <div class="quiz-actions">
-        <button class="quiz-btn" type="button" id="box-new">Nouvelle tonalité →</button>
-        <span class="quiz-score" id="box-score"></span>
-      </div>
-      <div class="tab-note" id="box-feedback"></div>
-    </div>
-
-    <div class="callout">
-      <b>Le lien avec le manche et la basse :</b> les <a href="#/basse" data-goto="basse" data-anchor="pentatonique">six formes de la pentatonique de la fiche basse</a> sont cette même gamme, en boîtes. Reprends <a href="#gammes">Les gammes de La</a> de la section 2 : joue la gamme de <b>A</b> mineur complète, puis la même en sautant <b>B</b> et <b>F</b>, et écoute la différence.
-    </div>
-  </div>
-</section>
-
-<!-- ============ 5. LES BOÎTES 1, 4 ET 5 ============ -->
-<section id="boites">
-  <div class="wrap">
-    <div class="sec-head"><span class="sec-num">5</span><h2>A mineur : les boîtes 1, 4 et 5</h2></div>
-    <p class="hint">Le cours de guitare du <b>21 septembre 2026</b> : la pentatonique de <b>A mineur</b> se joue en <b>boîtes</b>, et on en apprend deux pour commencer, la <b>boîte 1</b> et la <b>boîte 4</b>. Le cours du <b>28 septembre 2026</b> ajoute la <b>boîte 5</b> : les trois sont à savoir <b>pour la semaine suivante</b>. Ce sont les cinq notes de la section 4, <b>A · C · D · E · G</b>, rangées en un bloc de quatre cases : deux notes par corde, jamais plus. La boîte 1 est en <b>cases 5 à 8</b> ; la boîte 4 est <b>juste à sa gauche</b>, en <b>cases 0 à 3</b>, avec les cordes à vide ; la boîte 5 est <b>entre les deux</b>, en <b>cases 2 à 5</b> — elle partage sa colonne de gauche avec la boîte 4 et sa colonne de droite avec la boîte 1. À elles trois, elles couvrent le manche <b>de la case 0 à la case 8</b> sans trou. La pentatonique a cinq boîtes en tout, qui se suivent le long du manche ; celles-ci servent à <b>improviser</b> sur la piste ci-dessous.</p>
-    <div class="track-card" id="boites-track">
-      <div class="track-meta"><b>La piste d'improvisation</b> — en <b>A mineur</b>, tout ce qui sort des deux boîtes est juste. Lance-la, et garde-la ouverte dans une fenêtre à part pendant que tu lis les boîtes.</div>
-      <a class="play-link" id="boites-link" href="https://www.youtube.com/watch?v=22mWUkAi0PI" target="_blank" rel="noopener">▶ Piste d'improvisation · A mineur</a>
-    </div>
-    <div id="boites-list"></div>
-    <div class="prog-legend exo-consignes">
-      <strong>L'exercice — sur la piste, une boîte à la fois :</strong>
-      <ol class="exo-steps">
-        <li><b>Monte et descends la boîte 1.</b> Du <b>A</b> de la corde de E grave (case 5) jusqu'au <b>C</b> de la chanterelle (case 8), puis retour, en nommant chaque note. Tant que tu hésites sur une case, on ne va pas plus loin.</li>
-        <li><b>La même chose en boîte 4.</b> Cases 0 à 3, en partant de la corde de E grave <b>à vide</b>. Les deux fondamentales sont cerclées : la corde de <b>A</b> à vide et le <b>A</b> de la corde de G (case 2).</li>
-        <li><b>La même chose en boîte 5.</b> Cases 2 à 5, du <b>G</b> de la corde de E grave (case 3) au <b>A</b> de la chanterelle (case 5). Trois fondamentales cerclées, comme en boîte 1 : cordes de <b>E grave</b> et de <b>E aigu</b> en case 5, corde de <b>G</b> en case 2.</li>
-        <li><b>Improvise dans la boîte 1.</b> Lance la piste, et ne joue que les douze pastilles. Commence tes phrases sur <b>A</b> et finis-les sur <b>A</b> : entre les deux, l'ordre des notes et le rythme sont libres.</li>
-        <li><b>Improvise dans la boîte 4.</b> Même consigne, cinq cases plus bas, cordes à vide comprises. Le son est plus grave, les notes sont les mêmes.</li>
-        <li><b>Improvise dans la boîte 5.</b> Même consigne, entre les deux autres. Elle n'a ni corde à vide ni case au-delà de la 5 : la main ne bouge pas.</li>
-        <li><b>Passe de l'une à l'autre.</b> Une phrase dans la boîte 4, une dans la boîte 5, une dans la boîte 1 — on monte le manche —, puis on redescend. Le changement se fait <b>pendant un A</b>, la note commune : le <b>A</b> de la corde de G (case 2) entre les boîtes 4 et 5, les <b>A</b> de la case 5 entre les boîtes 5 et 1.</li>
-      </ol>
-      <div style="margin-top:8px">Ne valide une étape que si tu la tiens <b>deux fois de suite sans chercher les cases</b> — c'est l'hésitation qu'on chasse, pas la vitesse.</div>
-    </div>
-    <div class="prog-legend exo-consignes" id="boites-technique">
-      <strong>La consigne du cours du 28 septembre 2026 — comment les travailler pour la semaine :</strong>
-      <ol class="exo-steps">
-        <li><b>Par cœur, avant tout.</b> Les trois boîtes se jouent <b>sans regarder les schémas</b> : monter, descendre, nommer les notes. C'est la première chose à apprendre, tout le reste vient après.</li>
-        <li><b>En picking, à la main.</b> Chaque boîte se joue aux doigts, comme <a href="#/guitare" data-goto="guitare" data-anchor="arpeges">les arpèges de la fiche guitare</a> : pas d'accord plaqué, chaque note est pincée.</li>
-        <li><b>Au médiator, la main posée sur la barre du fond.</b> Les mêmes boîtes, mais avec un médiator, la main d'attaque <b>appuyée sur la barre du fond</b> (le chevalet) pour qu'elle reste en place d'une corde à l'autre.</li>
-      </ol>
-      <div style="margin-top:8px">Les deux façons de jouer, sur chacune des trois boîtes : c'est comme ça qu'on les apprend bien, pas seulement en les lisant.</div>
-    </div>
-    <div class="callout">
-      <b>Le lien avec la section 4 :</b> le jeu <a href="#box-zone">« Où poser la boîte »</a> pose la boîte 1 sur n'importe quelle fondamentale — la forme ne change pas, elle glisse. La boîte 4 aussi, une fois sortie des cordes à vide : la même forme se retrouve <b>douze cases plus haut</b>, cases 12 à 15, fondamentales sur les cordes de <b>A</b> et de <b>G</b> ; la boîte 5 de même, cases 14 à 17. Et <a href="#gammes">Les gammes de La</a> de la section 2 donnent la gamme complète : la boîte 1, c'est la position fermée <b>sans B ni F</b>.
-    </div>
-  </div>
-</section>
-
-<!-- ============ 6. LE JEU ============ -->
+<!-- ============ 2. LE JEU ============ -->
 <section id="jeu">
   <div class="wrap">
-    <div class="sec-head"><span class="sec-num">6</span><h2>Le jeu — de la gamme à la pentatonique</h2></div>
-    <p class="hint">Un seul jeu pour tout le chemin. Une question est tirée au sort — <b>trouve la gamme de A mineur</b>, <b>trouve la pentatonique majeure de B</b>… — et tu la complètes note par note, la formule sous les yeux. Par défaut tout est au hasard ; tu peux aussi <b>choisir la fondamentale</b>, <b>mineur ou majeur</b>, et <b>l'exercice</b> : la gamme, l'accord, l'accord de septième ou la pentatonique. Les touches noires de la palette portent leurs deux noms : c'est la <b>hauteur</b> qui compte, et la correction écrit la bonne orthographe.</p>
+    <div class="sec-head"><span class="sec-num">2</span><h2>Le jeu — de la gamme à la pentatonique</h2></div>
+    <p class="hint">Complète la question note par note, la formule sous les yeux. Tout est au hasard, ou tu fixes la <b>fondamentale</b>, la <b>gamme</b> et l'<b>exercice</b>.</p>
     <div class="prog-card" id="jeu-zone">
       <div class="prog-title" id="jeu-prompt"></div>
       <div class="jeu-consigne" id="jeu-consigne"></div>
@@ -1997,11 +1945,79 @@
   </div>
 </section>
 
+<!-- ================= 3. LES GAMMES DE LA ================= -->
+<section id="gammes">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">3</span><h2>Les gammes de La</h2></div>
+    <p class="hint">Les positions sur le manche : <b>mineure</b> (A B C D E F G) et <b>majeure</b> (A B C♯ D E F♯ G♯), deux octaves chacune, en position <b>ouverte</b> puis <b>fermée</b>. Le <b>A</b> est cerclé. La recette est en <a href="#construire">section 1</a>.</p>
+    <div id="gamme-list"></div>
+  </div>
+</section>
+
+<!-- ============ 4. CONSTRUIRE UN ACCORD ============ -->
+<section id="triades">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">4</span><h2>Construire un accord</h2></div>
+    <p class="hint">Une fois la gamme posée, l'accord se lit dedans : on part de la fondamentale et on <b>saute une note sur deux</b>. Trois notes, c'est une <b>triade</b> — l'accord de base, celui qu'on note <b>Am</b> ou <b>C</b>. On continue d'empiler dans le même sens et on obtient les accords de <b>septième</b>. Compter en degrés revient au même : on prend le <b>1</b>, on saute le 2, on prend le <b>3</b>, on saute le 4, on prend le <b>5</b>, on saute le 6, on prend le <b>7</b>.</p>
+    <div id="chord-rows"></div>
+    <div class="prog-legend">
+      <b>Le lien avec la basse :</b> ces trois notes jouées l'une après l'autre au lieu d'être plaquées ensemble, c'est un <b>arpège</b> — exactement ce que tu joues sur <a href="#/basse" data-goto="basse">la piste Am / G de la fiche basse</a>.
+      Et remarque que <b>A mineur</b> et <b>C majeur</b> ont les mêmes sept notes : l'une est la gamme relative de l'autre. Les deux accords sortent donc de la même gamme, ce qui explique qu'on les croise sans arrêt dans les mêmes morceaux.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. LA PENTATONIQUE ============ -->
+<section id="penta">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">5</span><h2>La pentatonique</h2></div>
+    <p class="hint">Cinq notes au lieu de sept. La <b>pentatonique mineure</b>, c'est la gamme mineure naturelle de la section 1 <b>moins deux notes</b> : le <b>2ᵉ</b> et le <b>6ᵉ</b> degré. Sur A mineur, on enlève <b>B</b> et <b>F</b> : il reste <b>A · C · D · E · G</b>.</p>
+    <div id="penta-rows"></div>
+    <div class="prog-legend">
+      En degrés : <b>1 · ♭3 · 4 · 5 · ♭7</b> pour la mineure, <b>1 · 2 · 3 · 5 · 6</b> pour la majeure. Sur d'autres fondamentales :
+      <div class="chord-out" id="penta-exemples"></div>
+    </div>
+
+    <p class="hint" id="rel-intro" style="margin-top:22px"><b>La relative.</b> <b>A</b> mineure et <b>C</b> majeure, ce sont <b>les mêmes cinq notes</b> : la majeure commence un ton et demi au-dessus de la mineure. En <b>G majeur</b>, tu joues la boîte de <b>E mineur</b>.</p>
+    <div class="prog-card" id="rel-zone">
+      <div class="prog-title" id="rel-prompt"></div>
+      <div class="chord-line" id="rel-notes"></div>
+      <div class="quiz-palette" id="rel-palette"></div>
+      <div class="rel-compare" id="rel-compare"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn" type="button" id="rel-new">Nouvelle question →</button>
+        <span class="quiz-score" id="rel-score"></span>
+      </div>
+      <div class="tab-note" id="rel-feedback"></div>
+    </div>
+
+    <div class="callout">
+      <b>Le lien avec le manche et la basse :</b> les <a href="#/basse" data-goto="basse" data-anchor="pentatonique">six formes de la pentatonique de la fiche basse</a> sont cette même gamme, en boîtes. Reprends <a href="#gammes">Les gammes de La</a> de la section 3 : joue la gamme de <b>A</b> mineur complète, puis la même en sautant <b>B</b> et <b>F</b>, et écoute la différence.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. LES BOÎTES 1, 4 ET 5 ============ -->
+<section id="boites">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">6</span><h2>A mineur : les boîtes 1, 4 et 5</h2></div>
+    <p class="hint">Les cours de guitare du <b>21 septembre 2026</b> (boîtes 1 et 4) et du <b>28 septembre 2026</b> (boîte 5). Les cinq notes de la section 5, <b>A · C · D · E · G</b>, deux par corde : la boîte 4 en <b>cases 0 à 3</b>, la boîte 5 en <b>cases 2 à 5</b>, la boîte 1 en <b>cases 5 à 8</b>. À elles trois, elles couvrent le manche sans trou.</p>
+    <div class="track-card" id="boites-track">
+      <div class="track-meta"><b>La piste d'improvisation</b> — en <b>A mineur</b>, tout ce qui sort des trois boîtes est juste.</div>
+      <a class="play-link" id="boites-link" href="https://www.youtube.com/watch?v=22mWUkAi0PI" target="_blank" rel="noopener">▶ Piste d'improvisation · A mineur</a>
+    </div>
+    <div id="boites-list"></div>
+    <div class="callout">
+      <b>Ailleurs sur le manche :</b> la forme ne change pas, elle glisse — c'est <a href="#transposer">Transposer une forme</a>. Et <a href="#gammes">Les gammes de La</a> donnent la gamme complète : la boîte 1, c'est la position fermée <b>sans B ni F</b>.
+    </div>
+  </div>
+</section>
+
 <!-- ============ 7. TRANSPOSER ============ -->
 <section id="transposer">
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">7</span><h2>Transposer une forme</h2></div>
-    <p class="hint">Le cours de basse du <b>2 octobre 2026</b>. Une forme ne dépend que de sa <b>fondamentale</b> : déplace la fondamentale, <b>tout le reste suit</b>. La forme n° 1 de Am, jouée en partant de <b>G</b>, donne la pentatonique de <b>Gm</b> ; et depuis le <b>D</b> de la corde de A, deux cases plus bas, c'est <b>Cm</b>. « On n'a pas à apprendre toutes les tonalités, comme au piano » — ni au piano, ni à la trompette, ni au saxophone on ne peut faire ça. À la guitare, c'est la même mécanique : les <a href="#boites">boîtes de la section 5</a> glissent le long du manche, comme les <a href="#/guitare" data-goto="guitare" data-anchor="barres">barrés de la fiche guitare</a>.</p>
+    <p class="hint">Le cours de basse du <b>2 octobre 2026</b>. Une forme ne dépend que de sa <b>fondamentale</b> : déplace la fondamentale, <b>tout le reste suit</b>. La forme n° 1 de Am, jouée en partant de <b>G</b>, donne la pentatonique de <b>Gm</b> ; et depuis le <b>D</b> de la corde de A, deux cases plus bas, c'est <b>Cm</b>. « On n'a pas à apprendre toutes les tonalités, comme au piano » — ni au piano, ni à la trompette, ni au saxophone on ne peut faire ça. À la guitare, c'est la même mécanique : les <a href="#boites">boîtes de la section 6</a> glissent le long du manche, comme les <a href="#/guitare" data-goto="guitare" data-anchor="barres">barrés de la fiche guitare</a>.</p>
     <div class="rule">
       <b>La consigne de Santiago :</b> revoir <b>toutes les formes</b>, et les transposer <b>toutes</b> — il a cité <b>Gm</b>, <b>Bm</b>, <b>Cm</b>, <b>Em</b> et <b>F♯m</b>. Le geste est toujours le même : <b>1 ·</b> repère la fondamentale dans la forme ; <b>2 ·</b> trouve la nouvelle fondamentale sur la <b>même corde</b> ; <b>3 ·</b> pose la forme dessus, sans rien changer d'autre.
     </div>
@@ -2032,53 +2048,6 @@
       <div class="tab-note tr-info" id="tr-info"></div>
     </div>
 
-    <p class="hint" id="trq-intro"><b>L'entraînement.</b> Deux questions, tirées au sort. <b>Poser la forme</b> : une forme et une tonalité sont annoncées, tu cliques la fondamentale sur la bonne corde — la forme apparaît là où elle se joue. <b>Nommer la tonalité</b> : une forme est posée quelque part, sans le nom des notes ; à toi de lire la fondamentale cerclée et de dire dans quelle tonalité on est.</p>
-    <div class="prog-card" id="trq-zone">
-      <div class="prog-title" id="trq-prompt"></div>
-      <div class="quiz-palette" id="trq-palette" role="group" aria-label="Réponses"></div>
-      <div class="board-panel" id="trq-manche-basse">
-        <div class="board-scroll">
-          <svg id="trq-fb-basse" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
-        </div>
-      </div>
-      <div class="board-panel" id="trq-manche-guitare" hidden>
-        <div class="board-scroll">
-          <svg id="trq-fb-guitare" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
-        </div>
-      </div>
-      <div class="quiz-actions">
-        <button class="quiz-btn" type="button" id="trq-new">Nouvelle question →</button>
-        <label class="quiz-choix">Forme
-          <select class="quiz-select" id="trq-forme"></select>
-        </label>
-        <label class="quiz-choix">Exercice
-          <select class="quiz-select" id="trq-exo">
-            <option value="">au hasard</option>
-            <option value="poser">poser la forme</option>
-            <option value="nommer">nommer la tonalité</option>
-          </select>
-        </label>
-        <span class="quiz-score" id="trq-score"></span>
-      </div>
-      <div class="tab-note" id="trq-feedback"></div>
-    </div>
-
-    <div class="prog-legend exo-consignes" id="tr-methode">
-      <strong>Comment s'en servir, l'instrument dans les mains :</strong>
-      <ol class="exo-steps">
-        <li><b>Pars de la feuille.</b> Dans l'atelier, choisis une forme et joue-la dans sa tonalité d'origine — <b>Am</b> ou <b>Dm</b> — en regardant où est la fondamentale cerclée.</li>
-        <li><b>Change de tonalité, une à la fois.</b> Clique <b>Gm</b> : la fondamentale descend de deux cases, la forme avec. Joue-la, nomme les notes. Puis <b>Bm</b>, <b>Cm</b>, <b>Em</b>, <b>F♯m</b>.</li>
-        <li><b>Toutes les formes.</b> La même tournée de tonalités avec la forme suivante — à la basse les six formes, à la guitare les trois boîtes.</li>
-        <li><b>Sans le dessin.</b> Passe à l'entraînement : pose la forme toi-même, puis vérifie sur l'instrument. Quand tu ne te trompes plus de case, c'est acquis.</li>
-        <li><b>Sur une piste.</b> La playlist de Santiago a des pistes en <b>Gm</b>, <b>Bm</b> et <b>Em</b> : c'est là que la transposition sert — voir <a href="#/basse" data-goto="basse" data-anchor="impro-am">Improviser sur un seul accord</a>.</li>
-      </ol>
-    </div>
-    <div class="callout">
-      <b>Quand la forme ne tient pas :</b> certaines formes descendent sous leur fondamentale — jusqu'à cinq cases pour les formes n° 2 et 3 de la basse, qui vont chercher la corde de E à vide en Am. Si la nouvelle fondamentale est trop près du sillet, la forme entière se rejoue <b>douze cases plus haut</b> : mêmes notes, une octave au-dessus. L'atelier la pose toujours à l'endroit le plus grave où elle tient en entier.
-    </div>
-    <div class="callout">
-      <b>La suite annoncée :</b> encore quelques semaines, peut-être un mois, pour maîtriser ça — « et tu peux tout jouer ». Viendront ensuite les <b>pentatoniques majeures</b>. C'est « la moitié du chemin » ; l'autre, c'est la technique.
-    </div>
   </div>
 </section>
 
@@ -2137,7 +2106,7 @@
         <li><b>Le motif A · C · D · E en montant.</b> Joue-le sur E–A, enchaîne sur D–G, finis sur B–E : trois octaves d'affilée, sans t'arrêter entre les paires. La tablature de l'atelier l'écrit d'un trait.</li>
         <li><b>Le même en descendant, puis en aller-retour.</b> <b>E · D · C · A</b>, puis <b>A · C · D · E · D · C · A</b>, toujours sur les trois paires.</li>
         <li><b>Dans une autre tonalité.</b> Choisis <b>G</b>, <b>C</b>, <b>D</b> ou <b>E</b> dans l'atelier : la case de départ change, les décalages <b>+2</b> et <b>+3</b>, jamais.</li>
-        <li><b>En solo.</b> Sur la <a href="#boites-track">piste d'improvisation en A mineur</a> de la section 5 : invente une petite phrase sur E–A, puis rejoue-la une octave au-dessus sur D–G, puis encore au-dessus sur B–E. C'est l'usage que le prof en a donné.</li>
+        <li><b>En solo.</b> Sur la <a href="#boites-track">piste d'improvisation en A mineur</a> de la section 6 : invente une petite phrase sur E–A, puis rejoue-la une octave au-dessus sur D–G, puis encore au-dessus sur B–E. C'est l'usage que le prof en a donné.</li>
       </ol>
       <div style="margin-top:8px">Pas de tempo imposé : la vitesse vient toute seule quand le décalage ne demande plus de réfléchir.</div>
     </div>
@@ -2180,33 +2149,14 @@
 
 </div>
 
-<div class="page" id="page-chant" role="tabpanel" aria-label="Chant" hidden>
-
-<aside class="sidenav" aria-label="Sommaire">
-  <div class="sidenav-title">Sommaire</div>
-  <nav id="sidenav-links-chant">
-    <a href="#chants" class="lvl1">1 · Les chants</a>
-    <a href="#placer" class="lvl1">2 · Placer la note</a>
-    <a href="#intervalles" class="lvl1">3 · Les intervalles</a>
-    <a href="#reglages" class="lvl1">4 · Réglages</a>
-  </nav>
-</aside>
+<div class="page" id="page-chorale" role="tabpanel" aria-label="Chorale" hidden>
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">Chant · placer la voix</div>
-    <h1>Entendre la note,<br>puis la tenir.</h1>
+    <div class="eyebrow">Chorale · le répertoire</div>
+    <h1>Les chants,<br>période par période.</h1>
   </div>
 </header>
-
-<nav class="sticky" aria-label="Sommaire">
-  <div class="wrap">
-    <a href="#chants">1 · Les chants</a>
-    <a href="#placer">2 · Placer la note</a>
-    <a href="#intervalles">3 · Les intervalles</a>
-    <a href="#reglages">4 · Réglages</a>
-  </div>
-</nav>
 
 <!-- ============ 1. LES CHANTS ============ -->
 <!-- Les enregistrements de la chorale, une piste par voix, et la partition
@@ -2236,10 +2186,87 @@
   <div class="chant-modal-pages" id="chant-modal-pages"></div>
 </dialog>
 
-<!-- ============ 2. PLACER LA NOTE ============ -->
+<footer>
+  <div class="wrap">Chorale 🎶</div>
+</footer>
+
+</div>
+
+<div class="page" id="page-voix" role="tabpanel" aria-label="Voix" hidden>
+
+<aside class="sidenav" aria-label="Sommaire">
+  <div class="sidenav-title">Sommaire</div>
+  <nav id="sidenav-links-voix">
+    <a href="#echauffements" class="lvl1">1 · Les échauffements</a>
+    <a href="#gammes-chantees" class="lvl1">2 · Les gammes chantées</a>
+    <a href="#placer" class="lvl1">3 · Placer la note</a>
+    <a href="#intervalles" class="lvl1">4 · Les intervalles</a>
+    <a href="#reglages" class="lvl1">5 · Réglages</a>
+  </nav>
+</aside>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Voix · le cours de chant</div>
+    <h1>Entendre la note,<br>puis la tenir.</h1>
+  </div>
+</header>
+
+<nav class="sticky" aria-label="Sommaire">
+  <div class="wrap">
+    <a href="#echauffements">1 · Les échauffements</a>
+    <a href="#gammes-chantees">2 · Les gammes chantées</a>
+    <a href="#placer">3 · Placer la note</a>
+    <a href="#intervalles">4 · Les intervalles</a>
+    <a href="#reglages">5 · Réglages</a>
+  </div>
+</nav>
+
+<!-- ============ 1. LES ÉCHAUFFEMENTS ============ -->
+<!-- Le cours du 23 décembre 2026. La prof doit envoyer les exercices écrits :
+     les notes de départ et les tempos ne sont pas notés ici en attendant. -->
+<section id="echauffements">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">1</span><h2>Les échauffements</h2></div>
+    <p class="hint">Cours du <b>23 décembre 2026</b>. La gorge reste souple, la force vient du ventre.</p>
+    <div class="routine-grid">
+      <div class="routine-card">
+        <div class="routine-time">1 · la voix</div>
+        <div class="routine-title">« Oh, I love to sing »</div>
+        <ul class="focus">
+          <li>La phrase entière, puis la même <b>un peu plus haut</b>, et ainsi de suite.</li>
+          <li>Ensuite, <b>redescends</b> de la même façon.</li>
+        </ul>
+      </div>
+      <div class="routine-card">
+        <div class="routine-time">2 · le souffle</div>
+        <div class="routine-title">« Ma Ma Ma Ma Pa Pa »</div>
+        <ul class="focus">
+          <li>Les quatre <b>Ma</b> liés, les deux <b>Pa</b> bien forts.</li>
+          <li>Les mains <b>sur le ventre</b> ou sur les côtés : ça doit bouger sur les <b>Pa</b>.</li>
+          <li>Dans l'aigu, <b>ne force pas</b> avec la gorge : laisse passer la note.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. LES GAMMES CHANTÉES ============ -->
+<section id="gammes-chantees">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Les gammes chantées</h2></div>
+    <p class="hint">Chante chaque gamme en <b>solfège</b>, puis en <b>chiffres</b>, de 1 à 8.</p>
+    <div id="gammes-chantees-liste"></div>
+    <div class="prog-legend">
+      <b>À l'oreille :</b> un <b>ton</b> sonne comme les deux premières notes de la gamme, un <b>demi-ton</b> comme les deux dernières.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. PLACER LA NOTE ============ -->
 <section id="placer">
   <div class="wrap">
-    <div class="sec-head"><span class="sec-num">2</span><h2>Placer la note</h2></div>
+    <div class="sec-head"><span class="sec-num">3</span><h2>Placer la note</h2></div>
     <p class="hint">La note joue, puis c'est à toi : chante-la et garde la bille dans le vert.</p>
 
     <div class="jeu" id="placer-jeu" data-phase="repos">
@@ -2287,10 +2314,10 @@
   </div>
 </section>
 
-<!-- ============ 3. LES INTERVALLES ============ -->
+<!-- ============ 4. LES INTERVALLES ============ -->
 <section id="intervalles">
   <div class="wrap">
-    <div class="sec-head"><span class="sec-num">3</span><h2>Les intervalles</h2></div>
+    <div class="sec-head"><span class="sec-num">4</span><h2>Les intervalles</h2></div>
     <p class="hint">Le départ joue. Chante la note d'arrivée : la bille grimpe l'escalier avec ta voix.</p>
 
     <div class="jeu" id="int-jeu" data-phase="repos">
@@ -2342,10 +2369,10 @@
   </div>
 </section>
 
-<!-- ============ 4. RÉGLAGES ============ -->
+<!-- ============ 5. RÉGLAGES ============ -->
 <section id="reglages">
   <div class="wrap">
-    <div class="sec-head"><span class="sec-num">4</span><h2>Réglages</h2></div>
+    <div class="sec-head"><span class="sec-num">5</span><h2>Réglages</h2></div>
     <p class="hint">Le son du micro est analysé dans la page : rien n'est enregistré ni envoyé.</p>
     <div class="chant-settings chant-test">
       <button class="chant-mic" type="button" id="chant-mic" aria-pressed="false">
@@ -2410,7 +2437,7 @@
 </section>
 
 <footer>
-  <div class="wrap">Chant 🎤</div>
+  <div class="wrap">Voix 🎤</div>
 </footer>
 
 </div>
@@ -2530,14 +2557,15 @@ window.makeSpy = function(cb, opts){
 /* ================= bascule entre les pages ================= */
 (function(){
   const tabs = document.querySelectorAll('.pagetab');
-  const pages = { guitare: document.getElementById('page-guitare'),
+  const pages = { travail: document.getElementById('page-travail'),
+                  guitare: document.getElementById('page-guitare'),
                   basse:   document.getElementById('page-basse'),
-                  malaguena: document.getElementById('page-malaguena'),
                   library: document.getElementById('page-library'),
                   theorie: document.getElementById('page-theorie'),
-                  chant:   document.getElementById('page-chant'),
+                  chorale: document.getElementById('page-chorale'),
+                  voix:    document.getElementById('page-voix'),
                 };
-  const NOMS = { guitare:'Guitare', basse:'Basse', malaguena:'Malagueña', theorie:'Théorie', chant:'Chant', library:'Bibliothèque'};
+  const NOMS = { travail:'À travailler', guitare:'Guitare', basse:'Basse', chorale:'Chorale', voix:'Voix', theorie:'Théorie', library:'Bibliothèque'};
   function show(name, push){
     for (const k in pages) pages[k].hidden = (k !== name);
     tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.page === name));
@@ -2559,9 +2587,16 @@ window.makeSpy = function(cb, opts){
     }));
   /* rendue accessible pour les liens d'une page vers une autre */
   window.gotoPage = show;
-  /* ancre de page au chargement, sinon guitare par défaut */
+  /* les onglets d'avant le 23 décembre 2026 : leurs adresses marchent encore */
+  const ANCIENS = { chant:['chorale'], malaguena:['guitare', 'malaguena'] };
+  /* ancre de page au chargement, sinon « À travailler » */
   const h = location.hash.replace('#/', '');
-  show(pages[h] ? h : 'guitare', false);
+  const [nom, section] = Object.hasOwn(ANCIENS, h) ? ANCIENS[h] : [h];
+  show(Object.hasOwn(pages, nom) ? nom : 'travail', false);
+  /* les partitions s'ajoutent plus bas : on descend une fois la page montée */
+  if (section) window.addEventListener('load', () => {
+    try { document.getElementById(section).scrollIntoView({ behavior:'instant' }); } catch (err) {}
+  });
 })();
 
 </script>
@@ -2703,7 +2738,7 @@ window.buildFretboard = function(opts){
 /* ================= visionneuse de partition (partagée) =================
    Empile les pages et fait défiler de l'une à l'autre. Sert à la fiche
    Malagueña comme à la bibliothèque.
-   opts = { prefixe, pages, sheet, prev, next, zoom, dl, page, titre, fichier }
+   opts = { prefixe, pages, sheet, prev, next, zoom, dl, page, zone, titre, fichier }
    ======================================================================= */
 window.montePartition = function(opts){
   const sheet = document.getElementById(opts.sheet);
@@ -2788,6 +2823,12 @@ window.montePartition = function(opts){
     /* dans une page à plusieurs documents, seulement pour celui qui est ouvert */
     const doc = opts.doc && document.getElementById(opts.doc);
     if (doc && doc.hidden) return;
+    /* dans une longue fiche, seulement quand la partition est à l'écran */
+    const zone = opts.zone && document.getElementById(opts.zone);
+    if (zone){
+      const z = zone.getBoundingClientRect();
+      if (z.bottom < 0 || z.top > window.innerHeight) return;
+    }
     /* e.target n'est pas toujours un élément : on ne suppose pas matches() */
     const t = e.target;
     if (t && typeof t.matches === 'function' && t.matches('input, textarea')) return;
@@ -3675,6 +3716,7 @@ lvl1Links['jlh'] = navLink('#jlh','8 · Just Like Heaven','lvl1');
 navLink('#jlh-accords', 'Les accords de l\'intro', 'lvl2');
 navLink('#jlh-rythme', 'Le rythme de grattage', 'lvl2');
 navLink('#jlh-riff', 'Le riff', 'lvl2');
+lvl1Links['malaguena'] = navLink('#malaguena','9 · Malagueña','lvl1');
 
 /* section active pendant le défilement */
 const spy = makeSpy((entries)=>{
@@ -3685,7 +3727,7 @@ const spy = makeSpy((entries)=>{
     }
   }
 }, { rootMargin:'-15% 0px -70% 0px' });
-for (const id of ['manche','accords','barres','rythmiques','exercices','progressions','arpeges','jlh']){
+for (const id of ['manche','accords','barres','rythmiques','exercices','progressions','arpeges','jlh','malaguena']){
   spy.observe(document.getElementById(id));
 }
 
@@ -5243,7 +5285,7 @@ for (const id of ['notes-manche','routine','pluck-avance','impro','pentatonique'
   montePartition({
     prefixe:'mal', pages:PAGES, sheet:'mal-sheet',
     prev:'mal-prev', next:'mal-next', zoom:'mal-zoom', dl:'mal-dl',
-    page:'page-malaguena', titre:'Malagueña', fichier:'malaguena',
+    page:'page-guitare', zone:'malaguena', titre:'Malagueña', fichier:'malaguena',
   });
 })();
 
@@ -5353,8 +5395,8 @@ function ligneGamme(root, type){
    1. Les deux gammes de la feuille : A mineur et A majeur
    ------------------------------------------------------------ */
 const ROWS = [
-  { root:'A', type:'mineur', desc:'W H W W H W W — le premier demi-ton arrive tout de suite, entre B et C.' },
-  { root:'A', type:'majeur', desc:'W W H W W W H — le premier demi-ton attend la 3ᵉ note ; il faut des dièses pour y arriver.' },
+  { root:'A', type:'mineur', desc:'W H W W H W W' },
+  { root:'A', type:'majeur', desc:'W W H W W W H' },
 ];
 const rows = document.getElementById('scale-rows');
 for (const r of ROWS){
@@ -5373,7 +5415,7 @@ function noteSeq(names){
 }
 
 /* ============================================================
-   2. Les gammes de La — mineure et majeure, deux octaves,
+   3. Les gammes de La — mineure et majeure, deux octaves,
    deux positions chacune (ouverte, puis fermée).
    Cordes de haut en bas comme sur les schémas : Mi aigu → Mi grave.
    s : indice de corde (0 = Mi aigu … 5 = Mi grave) · f : case (0 = à vide)
@@ -5530,7 +5572,7 @@ for (const gamme of GAMMES){
 }
 
 /* ------------------------------------------------------------
-   3. Construire un accord — on saute une note sur deux
+   4. Construire un accord — on saute une note sur deux
    ------------------------------------------------------------ */
 function accordSeq(chord, names){
   return `<span class="seq"><span class="seq-chord">${chord}</span>${noteSeq(names)}</span>`;
@@ -5580,10 +5622,10 @@ for (const a of ACCORDS){
 const tirage = liste => liste[Math.floor(Math.random() * liste.length)];
 const nomColore = n => `<b style="color:${NOTE_COLORS[n[0]]}">${n}</b>`;
 /* ============================================================
-   4. La pentatonique
+   5. La pentatonique
    ============================================================ */
 
-/* 4.1 — on enlève deux notes : A mineur, puis la même sans B ni F */
+/* 5.1 — on enlève deux notes : A mineur, puis la même sans B ni F */
 (function(){
   const rows = document.getElementById('penta-rows');
   const card = document.createElement('article');
@@ -5605,7 +5647,7 @@ const nomColore = n => `<b style="color:${NOTE_COLORS[n[0]]}">${n}</b>`;
     ['E', 'D', 'G'].map(r => accordSeq(r + 'm', penta(r, 'mineur'))).join('');
 })();
 
-/* 4.4 — la relative : mêmes cinq notes, deux noms */
+/* 5.2 — la relative : mêmes cinq notes, deux noms */
 (function(){
   const zone = document.getElementById('rel-zone');
   const promptEl = document.getElementById('rel-prompt');
@@ -5709,101 +5751,8 @@ function peindreBoite(p, nom, deg, box){
   p.t.style.display = '';
 }
 
-/* 4.5 — où poser la boîte : le manche partagé, en mode quiz maison.
-   On clique la fondamentale sur la corde de E grave ; une fois trouvée,
-   la boîte position 1 s'affiche à cet endroit. */
-(function(){
-  const zone = document.getElementById('box-zone');
-  const promptEl = document.getElementById('box-prompt');
-  const feedback = document.getElementById('box-feedback');
-  const scoreEl = document.getElementById('box-score');
-  const FRETS = 15;          /* 12 cases cliquables, 3 de plus pour que la boîte tienne */
-  const GRAVE = 5;           /* la corde de E grave est la dernière */
-  const fb = window.buildFretboard({
-    svg:'box-fretboard', frets:FRETS, gut:30,
-    label:'Le manche de la guitare, cases 0 à 15 : où poser la boîte',
-    strings:[
-      { open:'E', thick:1.1 }, { open:'B', thick:1.3 }, { open:'G', thick:1.6 },
-      { open:'D', thick:1.9 }, { open:'A', thick:2.3 }, { open:'E', thick:2.7 },
-    ],
-  });
-  if (!fb) return;
-  const pastilles = fb.notes.map((n, k) => ({
-    ...n, corde: Math.floor(k / (FRETS + 1)), fret: k % (FRETS + 1) }));
-  /* la boîte position 1, relative à la fondamentale sur la corde de E grave :
-     [corde, décalage en cases, degré] — cordes E, B, e : +0 / +3 ; A, D, G : +0 / +2 */
-  const BOITE = [
-    [5,0,'1'], [5,3,'♭3'], [4,0,'4'], [4,2,'5'], [3,0,'♭7'], [3,2,'1'],
-    [2,0,'♭3'], [2,2,'4'], [1,0,'5'], [1,3,'♭7'], [0,0,'1'], [0,3,'♭3'],
-  ];
-  const DEG = { '1':0, '♭3':1, '4':2, '5':3, '♭7':4 };
-  let root, cible, done, essais, bons = 0, total = 0;
-
-  /* tout le manche en pastilles muettes ; la corde de E grave est cliquable */
-  function neutre(){
-    for (const p of pastilles){
-      const cliquable = p.corde === GRAVE && p.fret <= 12;
-      p.g.style.display = '';
-      p.g.classList.toggle('cible', cliquable);
-      p.g.dataset.note = p.note;
-      delete p.g.dataset.box;
-      delete p.g.dataset.deg;
-      p.c.setAttribute('fill', cliquable ? '#6B5B4B' : '#453A2F');
-      p.c.setAttribute('r', cliquable ? 12 : 8);
-      p.c.setAttribute('stroke', 'none');
-      p.t.style.display = 'none';
-    }
-  }
-
-  function montrerBoite(f){
-    const noms = penta(root, 'mineur');
-    for (const p of pastilles) p.g.style.display = 'none';
-    for (const [corde, d, deg] of BOITE){
-      const p = pastilles[corde * (FRETS + 1) + f + d];
-      if (p) peindreBoite(p, noms[DEG[deg]], deg, '1');
-    }
-  }
-
-  for (const p of pastilles){
-    if (p.corde !== GRAVE || p.fret > 12) continue;
-    p.g.addEventListener('click', () => {
-      if (done) return;
-      essais++;
-      if (p.fret % 12 === cible){
-        done = true;
-        total++;
-        if (essais === 1) bons++;
-        montrerBoite(p.fret);
-        feedback.innerHTML = `✓ ${root}m, c'est la case ${p.fret} — voilà la boîte position 1 : ${penta(root, 'mineur').join(' · ')}, les fondamentales cerclées.`;
-        feedback.className = 'tab-note juste';
-        scoreEl.textContent = bons + ' / ' + total;
-      } else {
-        p.c.setAttribute('fill', NOTE_COLORS.F);
-        feedback.innerHTML = `✗ Case ${p.fret}, c'est ${p.note.replace('#', '♯')} — cherche encore.`;
-        feedback.className = 'tab-note faux';
-      }
-    });
-  }
-
-  function nouvelle(){
-    root = tirage(RACINES_PENTA.mineur);
-    cible = (hauteur(root) - hauteur('E') + 12) % 12;
-    done = false;
-    essais = 0;
-    zone.dataset.root = root;
-    zone.dataset.case = cible;
-    neutre();
-    promptEl.innerHTML = `Tonalité : ${nomColore(root + 'm')} — clique sa fondamentale sur la corde de E grave, entre les cases 0 et 12`;
-    feedback.textContent = '';
-    feedback.className = 'tab-note';
-  }
-
-  document.getElementById('box-new').addEventListener('click', nouvelle);
-  nouvelle();
-})();
-
 /* ============================================================
-   5. A mineur : les boîtes 1, 4 et 5 — les cours de guitare du 21 septembre
+   6. A mineur : les boîtes 1, 4 et 5 — les cours de guitare du 21 septembre
    2026 (boîtes 1 et 4) et du 28 septembre 2026 (boîte 5)
    Chaque boîte sur son propre manche, cases 0 à 12, pour voir où elle se
    pose. [corde, case, degré] — corde 0 = Mi aigu … 5 = Mi grave, comme le
@@ -5819,7 +5768,7 @@ function peindreBoite(p, nom, deg, box){
         [5,5,'1'], [5,8,'♭3'], [4,5,'4'], [4,7,'5'], [3,5,'♭7'], [3,7,'1'],
         [2,5,'♭3'], [2,7,'4'], [1,5,'5'], [1,8,'♭7'], [0,5,'1'], [0,8,'♭3'],
       ],
-      legende:'Celle du jeu « Où poser la boîte », posée sur le <b>A</b> de la case 5. Trois fondamentales : cordes de <b>E grave</b>, de <b>D</b> et de <b>E aigu</b>. Sur les cordes E, B et E aigu, les deux notes sont à <b>trois cases</b> d\'écart ; sur A, D et G, à <b>deux</b>.' },
+      legende:'Posée sur le <b>A</b> de la case 5. Trois fondamentales : cordes de <b>E grave</b>, de <b>D</b> et de <b>E aigu</b>. Sur les cordes E, B et E aigu, les deux notes sont à <b>trois cases</b> d\'écart ; sur A, D et G, à <b>deux</b>.' },
     { id:'4', titre:'Boîte 4', sub:'cases 0 à 3 · à gauche de la boîte 1, avec les cordes à vide',
       notes:[
         [5,0,'5'], [5,3,'♭7'], [4,0,'1'], [4,3,'♭3'], [3,0,'4'], [3,2,'5'],
@@ -5872,7 +5821,7 @@ function peindreBoite(p, nom, deg, box){
 })();
 
 /* ============================================================
-   6. Le jeu — de la gamme à la pentatonique. Une question à la fois :
+   2. Le jeu — de la gamme à la pentatonique. Une question à la fois :
    « trouve la gamme de A mineur », « trouve la pentatonique majeure de
    B »… tirée au sort, ou fixée par les trois sélecteurs (fondamentale,
    mineur / majeur, exercice). La palette porte les deux noms des touches
@@ -6070,7 +6019,7 @@ function peindreBoite(p, nom, deg, box){
    manche partagé. corde = celle qui porte la fondamentale de repère ;
    ref = la tonalité et la case où le cours l'a donnée. Rien n'est ajouté :
    à la basse, les six formes de la feuille de pentatonique et les deux
-   formes d'arpège ; à la guitare, les boîtes 1, 4 et 5 de la section 5.
+   formes d'arpège ; à la guitare, les boîtes 1, 4 et 5 de la section 6.
    ============================================================ */
 const TR_INSTR = {
   basse:{ nom:'Basse', frets:18, nomsCordes:['G','D','A','E'], cordes:[
@@ -6154,21 +6103,15 @@ function trManche(svgId, instr){
     },
   };
 }
-/* pose la forme sur le manche, dans la tonalité demandée ; muet = sans nom
-   ni couleur, seule la fondamentale reste cerclée. Renvoie la case de la
-   fondamentale de repère. */
-function trPoser(m, forme, root, muet){
+/* pose la forme sur le manche, dans la tonalité demandée. Renvoie la case de
+   la fondamentale de repère. */
+function trPoser(m, forme, root){
   const f0 = trCase(forme, root);
   m.vider();
   for (const [corde, d, deg] of forme.notes){
     const p = m.at(corde, f0 + d);
     if (!p) continue;
     peindreBoite(p, trNom(root, deg), deg, forme.id);
-    if (muet){
-      p.g.dataset.note = '';
-      p.c.setAttribute('fill', '#6B5B4B');
-      p.t.style.display = 'none';
-    }
   }
   /* amène la fondamentale à l'écran quand le manche déborde */
   const sc = m.svg.closest('.board-scroll'), rep = m.at(forme.corde, f0);
@@ -6176,7 +6119,7 @@ function trPoser(m, forme, root, muet){
   return f0;
 }
 
-/* 7.1 — l'atelier : une forme, une tonalité, et on regarde la forme glisser */
+/* 7 — l'atelier : une forme, une tonalité, et on regarde la forme glisser */
 (function(){
   const zone = document.getElementById('tr-zone');
   if (!zone) return;
@@ -6250,127 +6193,6 @@ function trPoser(m, forme, root, muet){
   document.getElementById('tr-plus').addEventListener('click', () => glisser(1));
   remplirFormes();
   rendre();
-})();
-
-/* 7.2 — l'entraînement : poser la forme, ou nommer la tonalité */
-(function(){
-  const zone = document.getElementById('trq-zone');
-  if (!zone) return;
-  const promptEl = document.getElementById('trq-prompt');
-  const paletteEl = document.getElementById('trq-palette');
-  const feedback = document.getElementById('trq-feedback');
-  const scoreEl = document.getElementById('trq-score');
-  const selForme = document.getElementById('trq-forme');
-  const selExo = document.getElementById('trq-exo');
-  const manches = {};
-  for (const k of Object.keys(TR_INSTR)) manches[k] = trManche('trq-fb-' + k, k);
-  let q = null, done = false, essais = 0, bons = 0, total = 0;
-
-  /* le sélecteur : tout au hasard, un instrument au hasard, ou une forme précise */
-  const choix = [['', 'au hasard'], ['basse', 'basse — au hasard'], ['guitare', 'guitare — au hasard'],
-    ...TR_FORMES.map(f => [f.id, TR_INSTR[f.instr].nom.toLowerCase() + ' · ' + f.titre])];
-  selForme.replaceChildren(...choix.map(([v, t]) => {
-    const o = document.createElement('option');
-    o.value = v; o.textContent = t;
-    return o;
-  }));
-
-  function fini(ok, html){
-    done = true;
-    total++;
-    if (ok) bons++;
-    feedback.innerHTML = html;
-    feedback.className = 'tab-note ' + (ok ? 'juste' : 'faux');
-    scoreEl.textContent = bons + ' / ' + total;
-  }
-  const ouEstElle = () => `fondamentale sur la corde de ${trCorde(q.forme)}, case ${q.f0} — ${noteSeq(trNotes(q.forme, q.root))}`;
-
-  /* poser la forme : la corde de la fondamentale répond au clic */
-  for (const k of Object.keys(manches)){
-    for (const p of manches[k].pastilles){
-      p.g.addEventListener('click', () => {
-        if (done || !q || q.exo !== 'poser' || q.forme.instr !== k || p.corde !== q.forme.corde) return;
-        essais++;
-        if (p.fret % 12 === q.f0 % 12){
-          trPoser(manches[k], q.forme, q.root);
-          const ailleurs = p.fret === q.f0 ? '' : ` La note est la bonne ; la forme entière, elle, tient en case ${q.f0}.`;
-          fini(essais === 1, `✓ ${trTon(q.forme, q.root)} : ${ouEstElle()}.${ailleurs}`);
-        } else {
-          p.c.setAttribute('fill', NOTE_COLORS.F);
-          feedback.innerHTML = `✗ Case ${p.fret}, c'est ${p.note.replace('#', '♯')} — cherche encore.`;
-          feedback.className = 'tab-note faux';
-        }
-      });
-    }
-  }
-  function preparerPoser(){
-    const m = manches[q.forme.instr];
-    m.vider();
-    for (const p of m.pastilles){
-      const cliquable = p.corde === q.forme.corde;
-      p.g.style.display = '';
-      p.g.classList.toggle('cible', cliquable);
-      p.g.dataset.note = p.note;
-      p.c.setAttribute('fill', cliquable ? '#6B5B4B' : '#453A2F');
-      p.c.setAttribute('r', cliquable ? 12 : 8);
-      p.c.setAttribute('stroke', 'none');
-      p.t.style.display = 'none';
-    }
-    /* on repart du sillet : la question précédente a pu faire défiler le manche */
-    const sc = m.svg.closest('.board-scroll');
-    if (sc) sc.scrollLeft = 0;
-    paletteEl.replaceChildren();
-    promptEl.innerHTML = `${TR_INSTR[q.forme.instr].nom} · ${q.forme.titre} — pose-la en ${nomColore(trTon(q.forme, q.root))} : clique la fondamentale sur la corde de ${trCorde(q.forme)}`;
-  }
-
-  /* nommer la tonalité : la forme est posée, muette */
-  function preparerNommer(){
-    trPoser(manches[q.forme.instr], q.forme, q.root, true);
-    promptEl.innerHTML = `${TR_INSTR[q.forme.instr].nom} · ${q.forme.titre} — la voilà posée, fondamentale cerclée : dans quelle tonalité ?`;
-    paletteEl.replaceChildren(...trTons(q.forme).map(r => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'quiz-note-btn ton';
-      b.style.background = NOTE_COLORS[r[0]];
-      b.textContent = trTon(q.forme, r);
-      b.dataset.ton = r;
-      b.addEventListener('click', () => {
-        if (done) return;
-        const ok = r === q.root;
-        [...paletteEl.children].forEach(x => {
-          x.disabled = true;
-          if (x.dataset.ton === q.root) x.classList.add('correct');
-        });
-        if (!ok) b.classList.add('wrong');
-        trPoser(manches[q.forme.instr], q.forme, q.root);
-        fini(ok, ok ? `✓ ${trTon(q.forme, q.root)} : ${ouEstElle()}.`
-                    : `✗ C'était ${trTon(q.forme, q.root)} : ${ouEstElle()}.`);
-      });
-      return b;
-    }));
-  }
-
-  function nouvelle(){
-    const v = selForme.value;
-    const forme = TR_FORMES.find(f => f.id === v) || tirage(TR_FORMES.filter(f => !v || f.instr === v));
-    const root = tirage(RACINES_PENTA[forme.type]);
-    q = { forme, root, f0: trCase(forme, root), exo: selExo.value || tirage(['poser', 'nommer']) };
-    done = false;
-    essais = 0;
-    zone.dataset.instr = forme.instr;
-    zone.dataset.forme = forme.id;
-    zone.dataset.root = root;
-    zone.dataset.case = q.f0;
-    zone.dataset.exo = q.exo;
-    for (const k of Object.keys(TR_INSTR)) document.getElementById('trq-manche-' + k).hidden = k !== forme.instr;
-    feedback.textContent = '';
-    feedback.className = 'tab-note';
-    if (q.exo === 'poser') preparerPoser(); else preparerNommer();
-  }
-  document.getElementById('trq-new').addEventListener('click', nouvelle);
-  selForme.addEventListener('change', nouvelle);
-  selExo.addEventListener('change', nouvelle);
-  nouvelle();
 })();
 
 /* ============================================================
@@ -6612,8 +6434,8 @@ let ocQuestion = null;   /* exposé aux tests : poser une question imposée */
 /* ------------------------------------------------------------
    Menu latéral + scrollspy — la même mécanique que les fiches guitare et
    basse : un lien de premier niveau par section (numéroté comme le sommaire
-   collant), et en second niveau les positions des gammes, les deux jeux de la
-   pentatonique et les boîtes. Construit après les sections, donc les boîtes
+   collant), et en second niveau les positions des gammes, le jeu de la
+   relative et les boîtes. Construit après les sections, donc les boîtes
    se lisent dans le DOM.
    ------------------------------------------------------------ */
 /* ------------------------------------------------------------
@@ -6660,27 +6482,23 @@ function navLink(href, html, lvl){
 }
 const lvl1 = {};
 lvl1['construire'] = navLink('#construire','1 · Construire une gamme','lvl1');
-lvl1['gammes'] = navLink('#gammes','2 · Les gammes de La','lvl1');
+lvl1['jeu'] = navLink('#jeu','2 · Le jeu','lvl1');
+lvl1['gammes'] = navLink('#gammes','3 · Les gammes de La','lvl1');
 for (const gamme of GAMMES){
   for (const pos of gamme.positions){
     navLink('#gamme-' + gamme.id + '-' + pos.id,
       `<span class="sw" style="background:${NOTE_COLORS.A}"></span>${gamme.titre} · ${pos.court}`, 'lvl2');
   }
 }
-lvl1['triades'] = navLink('#triades','3 · Construire un accord','lvl1');
-lvl1['penta'] = navLink('#penta','4 · La pentatonique','lvl1');
+lvl1['triades'] = navLink('#triades','4 · Construire un accord','lvl1');
+lvl1['penta'] = navLink('#penta','5 · La pentatonique','lvl1');
 navLink('#rel-zone', 'La relative', 'lvl2');
-navLink('#box-zone', 'Où poser la boîte', 'lvl2');
-lvl1['boites'] = navLink('#boites','5 · Les boîtes 1, 4 et 5','lvl1');
+lvl1['boites'] = navLink('#boites','6 · Les boîtes 1, 4 et 5','lvl1');
 for (const b of document.querySelectorAll('#boites-list .tab-block')){
   navLink('#' + b.id, b.querySelector('.tab-title').textContent + ' · ' + b.querySelector('.tab-sub').textContent.split(' · ')[0], 'lvl2');
 }
-navLink('#boites-technique', 'Comment les travailler', 'lvl2');
-lvl1['jeu'] = navLink('#jeu','6 · Le jeu','lvl1');
 lvl1['transposer'] = navLink('#transposer','7 · Transposer','lvl1');
 navLink('#tr-zone', 'L\'atelier', 'lvl2');
-navLink('#trq-zone', 'L\'entraînement', 'lvl2');
-navLink('#tr-methode', 'Comment s\'en servir', 'lvl2');
 lvl1['octaves'] = navLink('#octaves','8 · Trois octaves','lvl1');
 navLink('#oc-zone', 'L\'atelier', 'lvl2');
 navLink('#ocq-zone', 'L\'entraînement', 'lvl2');
@@ -6696,7 +6514,7 @@ const spy = makeSpy((entries)=>{
     }
   }
 }, { rootMargin:'-15% 0px -70% 0px' });
-for (const id of ['construire','gammes','triades','penta','boites','jeu','transposer','octaves','modes']) spy.observe(document.getElementById(id));
+for (const id of ['construire','jeu','gammes','triades','penta','boites','transposer','octaves','modes']) spy.observe(document.getElementById(id));
 
 /* exposé pour les tests : les recettes, hors DOM */
 window.theorie = { penta, epeler, gammeMineure, gammeMajeure, gammeDe, hauteur,
@@ -7116,7 +6934,7 @@ function ecritureSol(midi, octaviee){
 
 window.chant = { nomNote, midiVersFreq, freqVersMidi, detecterHauteur, nomIntervalle, INTERVALLES, INTERVALLES_DEFAUT, Maintien, VOIX, mediane, voixMesuree, ecritureSol, octavieePour };
 
-const page = document.getElementById('page-chant');
+const page = document.getElementById('page-voix');
 if (!page) return;
 const $ = id => document.getElementById(id);
 
@@ -7268,6 +7086,61 @@ function jouerNote(midi, duree, volume){
   return duree;
 }
 
+/* ---------- les gammes chantées ----------
+   Cours du 23 décembre 2026 : C, D et E majeur, chantées en solfège puis en
+   chiffres. Le bouton joue la gamme avec la voix choisie dans les réglages :
+   le départ est la première fondamentale à partir de sa note grave. */
+const MAJEURE = [2, 2, 1, 2, 2, 2, 1];
+const GAMMES_CHANTEES = [
+  { pc:0, armure:'aucune altération' },
+  { pc:2, armure:'F♯ et C♯' },
+  { pc:4, armure:'F♯, C♯, G♯ et D♯' },
+];
+function notesGamme(pc, grave){
+  let m = grave + ((pc - grave) % 12 + 12) % 12;
+  return [m, ...MAJEURE.map(d => m += d)];
+}
+let gammeTimers = [], gammeBouton = null;
+function arreterGamme(){
+  gammeTimers.forEach(clearTimeout);
+  gammeTimers = [];
+  if (gammeBouton){ gammeBouton.textContent = '▶ Écouter'; gammeBouton.setAttribute('aria-pressed', 'false'); }
+  gammeBouton = null;
+  document.querySelectorAll('#gammes-chantees .gc-note.joue').forEach(n => n.classList.remove('joue'));
+}
+for (const g of GAMMES_CHANTEES){
+  const noms = notesGamme(g.pc, 48).map(nomNote);
+  const carte = document.createElement('article');
+  carte.className = 'scale-row';
+  carte.id = 'gc-' + noms[0].lettre.toLowerCase();
+  carte.innerHTML = `<div class="scale-name" style="color:${noms[0].couleur}">${noms[0].lettre} majeur</div>
+    <div class="scale-desc">À la clé : ${g.armure}</div>
+    <div class="scale-line">${noms.map((n, i) => `<span class="gc-note">
+      <span class="scale-note" style="background:${n.couleur}">${n.lettre + n.alt}</span>
+      <span class="gc-sol">${SOLFEGE[n.midi % 12]}</span><b class="gc-deg">${i + 1}</b></span>`
+      + (i < 7 ? `<span class="scale-int${MAJEURE[i] === 1 ? ' half' : ''}">${MAJEURE[i] === 1 ? 'H' : 'W'}</span>` : '')).join('')}</div>
+    <button class="quiz-btn" type="button" aria-pressed="false">▶ Écouter</button>`;
+  const bouton = carte.querySelector('button');
+  bouton.addEventListener('click', () => {
+    const relance = gammeBouton !== bouton;
+    arreterGamme();
+    if (!relance) return;
+    for (const ex of [placer, inter]) ex.arreter();
+    gammeBouton = bouton;
+    bouton.textContent = '■ Stop';
+    bouton.setAttribute('aria-pressed', 'true');
+    const pastilles = [...carte.querySelectorAll('.gc-note')];
+    const pas = dureeNote();
+    notesGamme(g.pc, tessiture().lo).forEach((m, i) => gammeTimers.push(setTimeout(() => {
+      pastilles.forEach((p, k) => p.classList.toggle('joue', k === i));
+      jouerNote(m, pas);
+    }, i * pas * 1000)));
+    gammeTimers.push(setTimeout(arreterGamme, 8 * pas * 1000));
+  });
+  $('gammes-chantees-liste').appendChild(carte);
+}
+document.querySelectorAll('.pagetab').forEach(t => t.addEventListener('click', arreterGamme));
+
 /* ---------- la boucle d'écoute ----------
    Une seule boucle pour les deux jeux et le test du micro : la lecture
    (numéro MIDI fractionnaire, lissé par la médiane des dernières trames —
@@ -7310,6 +7183,7 @@ function boucle(){
   }
 }
 function activer(ex){
+  arreterGamme();
   for (const o of [placer, inter]) if (o !== ex) o.arreter();
   testeur.couper();
   exerciceActif = ex;
@@ -8162,7 +8036,7 @@ for (const n of PERIODES){
 
 /* ---------- menu latéral : scrollspy ---------- */
 const liens = {};
-for (const a of document.querySelectorAll('#sidenav-links-chant a')) liens[a.getAttribute('href').slice(1)] = a;
+for (const a of document.querySelectorAll('#sidenav-links-voix a')) liens[a.getAttribute('href').slice(1)] = a;
 const spy = makeSpy((entries) => {
   for (const e of entries){
     if (e.isIntersecting){
@@ -8171,7 +8045,7 @@ const spy = makeSpy((entries) => {
     }
   }
 }, { rootMargin:'-15% 0px -70% 0px' });
-for (const id of ['chants', 'placer', 'intervalles', 'reglages']) spy.observe(document.getElementById(id));
+for (const id of ['echauffements', 'gammes-chantees', 'placer', 'intervalles', 'reglages']) spy.observe(document.getElementById(id));
 
 /* exposé pour les tests : l'état des jeux */
 window.chant.placer = placer;

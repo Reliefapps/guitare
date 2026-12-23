@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, isVisible, openTab } = require('./helpers');
 
-/* ============ les gammes de La, section 2 de l'onglet théorie ============ */
+/* ============ les gammes de La, section 3 de l'onglet théorie ============ */
 
 /* les quatre grilles attendues : deux gammes × deux positions */
 const POSITIONS = [
@@ -42,7 +42,7 @@ test('les deux gammes de La sont rendues dans Théorie, chacune en deux position
   assert.equal(isVisible(sec), false);
   openTab(doc, 'theorie');
   assert.equal(isVisible(sec), true);
-  assert.equal(sec.querySelector('.sec-num').textContent, '2');
+  assert.equal(sec.querySelector('.sec-num').textContent, '3');
   /* les blocs sont groupés par gamme, dans l'ordre mineure puis majeure */
   assert.deepEqual([...doc.querySelectorAll('#gamme-list > .family')].map(f => f.id),
     ['gamme-mineur', 'gamme-majeur']);
@@ -100,18 +100,18 @@ test('les gammes de La sont annoncées dans le sommaire de Théorie, plus dans c
   /* les exercices ont été retirés, le renvoi mène à la section 1 de la même page */
   assert.doesNotMatch(txt, /Deux octaves, aller-retour/);
   assert.ok(doc.querySelector('#gammes a[href="#construire"]'));
-  assert.equal(doc.querySelector('#page-theorie nav.sticky a[href="#gammes"]').textContent, '2 · Les gammes de La');
+  assert.equal(doc.querySelector('#page-theorie nav.sticky a[href="#gammes"]').textContent, '3 · Les gammes de La');
   assert.equal(doc.querySelector('#page-guitare nav.sticky a[href="#gammes"]'), null);
   assert.equal(doc.querySelector('#sidenav-links a[href="#gammes"]'), null);
   for (const pos of POSITIONS){
     assert.equal(doc.querySelector('#sidenav-links a[href="#' + pos.id + '"]'), null,
       'lien latéral en trop : ' + pos.id);
   }
-  /* la fiche guitare compte désormais huit sections, numérotées sans trou */
+  /* la fiche guitare compte désormais neuf sections, numérotées sans trou */
   assert.deepEqual([...doc.querySelectorAll('#page-guitare nav.sticky a')].map(a => a.getAttribute('href')),
-    ['#manche', '#accords', '#barres', '#rythmiques', '#exercices', '#progressions', '#arpeges', '#jlh']);
+    ['#manche', '#accords', '#barres', '#rythmiques', '#exercices', '#progressions', '#arpeges', '#jlh', '#malaguena']);
   assert.deepEqual([...doc.querySelectorAll('#page-guitare .sec-num')].map(n => n.textContent),
-    ['1', '2', '3', '4', '5', '6', '7', '8']);
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
 });
 
 /* ============ l'onglet théorie ============ */
@@ -143,7 +143,7 @@ test("l'onglet Théorie navigue désormais en neuf sections", () => {
   openTab(doc, 'theorie');
   const liens = [...doc.querySelectorAll('#page-theorie nav.sticky a')];
   assert.deepEqual(liens.map(a => a.getAttribute('href')),
-    ['#construire', '#gammes', '#triades', '#penta', '#boites', '#jeu', '#transposer', '#octaves', '#modes']);
+    ['#construire', '#jeu', '#gammes', '#triades', '#penta', '#boites', '#transposer', '#octaves', '#modes']);
   liens.forEach(a => {
     const cible = doc.getElementById(a.getAttribute('href').slice(1));
     assert.ok(cible, a.getAttribute('href') + ' ne mène nulle part');
@@ -176,7 +176,7 @@ test("un accord se construit en sautant une note sur deux dans la gamme", () => 
   ]);
   assert.deepEqual(seqs(cartes[0]), [['Am', 'ACE'], ['Am7', 'ACEG']]);
   assert.deepEqual(seqs(cartes[1]), [['C', 'CEG'], ['Cmaj7', 'CEGB']]);
-  /* plus de jeu dans cette section : il est passé dans le jeu complet de la section 6 */
+  /* plus de jeu dans cette section : il est passé dans le jeu complet de la section 2 */
   assert.equal(doc.getElementById('acc-zone'), null);
   assert.equal(doc.getElementById('quiz-zone'), null);
 });

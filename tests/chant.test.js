@@ -5,46 +5,50 @@ const { load, isVisible, openTab } = require('./helpers');
 
 const BASE = 'https://reliefapps.github.io/guitare/';
 
-/* L'onglet Chant affiche volontairement le nom français sous la lettre —
+/* L'onglet Voix affiche volontairement le nom français sous la lettre —
    c'est ce que Raphaël a demandé pour le chant. Il n'est donc pas dans la
    liste NOUVEAU de notation.test.js, qui vérifie les fiches basse. */
 
-test("la page chant répond à #/chant et s'ouvre par l'onglet", () => {
-  const { doc, win, jsErrors } = load(BASE + '#/chant');
-  const page = doc.getElementById('page-chant');
-  assert.ok(page, '#page-chant absent');
-  assert.equal(page.hidden, false);
-  assert.equal(doc.title, 'Chant · Mes fiches');
-  assert.equal(doc.querySelector('.pagetab[data-page="chant"]').getAttribute('aria-selected'), 'true');
-  openTab(doc, 'guitare');
-  assert.equal(page.hidden, true);
-  openTab(doc, 'chant');
-  assert.equal(win.location.hash, '#/chant');
-  assert.deepEqual(jsErrors, []);
+test('les pages chorale et voix ont chacune leur adresse et leur onglet', () => {
+  for (const [nom, titre] of [['chorale', 'Chorale'], ['voix', 'Voix']]){
+    const { doc, win, jsErrors } = load(BASE + '#/' + nom);
+    const page = doc.getElementById('page-' + nom);
+    assert.equal(page.hidden, false);
+    assert.equal(doc.title, titre + ' · Mes fiches');
+    assert.equal(doc.querySelector(`.pagetab[data-page="${nom}"]`).getAttribute('aria-selected'), 'true');
+    openTab(doc, 'guitare');
+    assert.equal(page.hidden, true);
+    openTab(doc, nom);
+    assert.equal(win.location.hash, '#/' + nom);
+    assert.deepEqual(jsErrors, []);
+  }
 });
 
-test("les quatre sections sont rendues et visibles, numérotées comme les sommaires", () => {
+test("l'ancienne adresse #/chant ouvre la chorale, avec les chants et rien d'autre", () => {
+  const { doc } = load(BASE + '#/chant');
+  assert.equal(doc.getElementById('page-chorale').hidden, false);
+  assert.deepEqual([...doc.querySelectorAll('#page-chorale section')].map(s => s.id), ['chants']);
+  assert.equal(isVisible(doc.getElementById('chants')), true);
+  assert.equal(isVisible(doc.getElementById('placer')), false);
+});
+
+test('les cinq sections de la voix sont rendues et visibles, numérotées comme les sommaires', () => {
   const { doc } = load();
-  openTab(doc, 'chant');
-  const ids = ['chants', 'placer', 'intervalles', 'reglages'];
+  openTab(doc, 'voix');
+  const ids = ['echauffements', 'gammes-chantees', 'placer', 'intervalles', 'reglages'];
+  const sticky = [...doc.querySelectorAll('#page-voix nav.sticky a')];
+  const side = [...doc.querySelectorAll('#sidenav-links-voix a')];
+  assert.equal(sticky.length, 5);
+  assert.equal(side.length, 5);
   ids.forEach((id, i) => {
     const sec = doc.getElementById(id);
-    assert.ok(sec, id + ' absent');
     assert.equal(isVisible(sec), true, id + ' rendu mais pas visible');
     assert.equal(sec.querySelector('.sec-num').textContent, String(i + 1));
+    for (const a of [sticky[i], side[i]]){
+      assert.equal(a.getAttribute('href'), '#' + id);
+      assert.ok(a.textContent.startsWith((i + 1) + ' · '));
+    }
   });
-  /* sommaire collant et menu latéral d'accord avec les sections */
-  const sticky = [...doc.querySelectorAll('#page-chant nav.sticky a')];
-  const side = [...doc.querySelectorAll('#sidenav-links-chant a')];
-  ids.forEach((id, i) => {
-    assert.equal(sticky[i].getAttribute('href'), '#' + id);
-    assert.equal(side[i].getAttribute('href'), '#' + id);
-    assert.ok(sticky[i].textContent.startsWith((i + 1) + ' · '));
-    assert.ok(side[i].textContent.startsWith((i + 1) + ' · '));
-  });
-  assert.equal(sticky.length, 4);
-  assert.equal(side.length, 4);
-  /* les deux scènes, leur jauge et leur bouton */
   for (const id of ['placer-jeu', 'placer-gauge', 'placer-go', 'int-jeu', 'int-ladder', 'int-go']){
     assert.equal(isVisible(doc.getElementById(id)), true, id + ' pas visible');
   }
@@ -52,14 +56,53 @@ test("les quatre sections sont rendues et visibles, numérotées comme les somma
   assert.ok(doc.querySelector('#placer-gauge .bille'), 'jauge sans bille');
 });
 
+test('les trois gammes du cours du 23 décembre : lettres, solfège, chiffres et W / H', () => {
+  const { doc } = load();
+  openTab(doc, 'voix');
+  const lire = (id, sel) => [...doc.querySelectorAll('#' + id + ' ' + sel)].map(n => n.textContent).join(' ');
+  const ATTENDU = {
+    'gc-c': ['C D E F G A B C', 'do ré mi fa sol la si do'],
+    'gc-d': ['D E F♯ G A B C♯ D', 'ré mi fa♯ sol la si do♯ ré'],
+    'gc-e': ['E F♯ G♯ A B C♯ D♯ E', 'mi fa♯ sol♯ la si do♯ ré♯ mi'],
+  };
+  for (const [id, [notes, sol]] of Object.entries(ATTENDU)){
+    assert.equal(isVisible(doc.getElementById(id)), true, id);
+    assert.equal(lire(id, '.scale-note'), notes);
+    assert.equal(lire(id, '.gc-sol'), sol);
+    assert.equal(lire(id, '.gc-deg'), '1 2 3 4 5 6 7 8');
+    assert.equal(lire(id, '.scale-int'), 'W W H W W W H');
+    /* l'armure annoncée est celle de la gamme */
+    const dieses = new Set(notes.split(' ').filter(n => n.includes('♯')));
+    const arm = doc.querySelector('#' + id + ' .scale-desc').textContent;
+    assert.deepEqual(new Set(arm.match(/[A-G]♯/g) || []), dieses);
+  }
+});
+
+test("« Écouter » lance une gamme à la fois ; un second clic ou un changement d'onglet l'arrête", () => {
+  const { doc, jsErrors } = load();
+  openTab(doc, 'voix');
+  const [c, d] = ['gc-c', 'gc-d'].map(id => doc.querySelector('#' + id + ' button'));
+  c.click();
+  assert.equal(c.textContent, '■ Stop');
+  d.click();
+  assert.equal(c.textContent, '▶ Écouter');
+  assert.equal(d.getAttribute('aria-pressed'), 'true');
+  d.click();
+  assert.equal(d.textContent, '▶ Écouter');
+  c.click();
+  openTab(doc, 'chorale');
+  assert.equal(c.textContent, '▶ Écouter');
+  assert.deepEqual(jsErrors, []);
+});
+
 test("l'entête reste court : un titre, pas de paragraphe d'explication", () => {
   const { doc } = load();
-  openTab(doc, 'chant');
-  const hero = doc.querySelector('#page-chant header.hero');
+  openTab(doc, 'voix');
+  const hero = doc.querySelector('#page-voix header.hero');
   assert.ok(hero.querySelector('h1'));
   assert.equal(hero.querySelector('.lead'), null);
   assert.equal(hero.querySelector('.tuning'), null);
-  for (const h of doc.querySelectorAll('#page-chant .hint')){
+  for (const h of doc.querySelectorAll('#page-voix .hint, #page-chorale .hint')){
     assert.ok(h.textContent.length < 120, 'consigne trop longue : ' + h.textContent);
   }
 });
@@ -175,7 +218,7 @@ test("une note tenue : le temps dans le vert s'accumule, et fond sans repartir d
 
 test("les intervalles : douze au choix, les cinq du début cochés, noms corrects", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const cases = [...doc.querySelectorAll('#int-choices input')];
   assert.equal(cases.length, 12);
   assert.deepEqual(cases.filter(c => c.checked).map(c => +c.value), [3, 4, 5, 7, 12]);
@@ -187,7 +230,7 @@ test("les intervalles : douze au choix, les cinq du début cochés, noms correct
 
 test("les réglages : piano, baryton, note de 3 s, mode débutant à ± 50 cents", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   assert.equal(doc.getElementById('chant-piano').checked, true);
   const voix = doc.getElementById('chant-voix');
   assert.equal(voix.value, 'baryton');
@@ -210,7 +253,7 @@ test("les réglages : piano, baryton, note de 3 s, mode débutant à ± 50 cents
 
 test("sans micro, « Jouer » explique le problème au lieu de planter", async () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   doc.getElementById('placer-go').click();
   await new Promise(r => win.setTimeout(r, 20));
   assert.match(doc.getElementById('placer-msg').textContent, /micro/i);
@@ -227,7 +270,7 @@ function chanter(jeu, midi, debut, ms){
 
 test("placer la note : la note joue, puis le micro, puis la note tenue est validée", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer } = win.chant;
   const scene = doc.getElementById('placer-jeu');
   placer.lancer();
@@ -290,7 +333,7 @@ test("la note en clé de sol : la bonne ligne, les lignes supplémentaires, l'oc
 
 test("placer la note : la note jouée s'écrit sur la portée, en clé de sol", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer, ecritureSol } = win.chant;
   const portee = doc.getElementById('placer-portee');
   const cle = doc.getElementById('placer-cle');
@@ -332,7 +375,7 @@ test("placer la note : la note jouée s'écrit sur la portée, en clé de sol", 
 
 test("octave exacte (par défaut) : la bonne note une octave trop bas ne compte pas, et le message le dit", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer } = win.chant;
   assert.equal(doc.getElementById('chant-octave').checked, true);
   placer.lancer(); placer.aToi();
@@ -354,7 +397,7 @@ test("octave exacte (par défaut) : la bonne note une octave trop bas ne compte 
 
 test("octave libre (décochée) : la même note une octave plus bas est juste", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer } = win.chant;
   const box = doc.getElementById('chant-octave');
   box.checked = false;
@@ -368,7 +411,7 @@ test("octave libre (décochée) : la même note une octave plus bas est juste", 
 
 test("les intervalles en octave exacte : l'arrivée une octave trop bas est signalée, pas validée", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { inter, nomNote } = win.chant;
   /* une quinte : pour l'octave, l'arrivée une octave plus bas serait le départ */
   for (const c of doc.querySelectorAll('#int-choices input')) c.checked = c.value === '7';
@@ -386,7 +429,7 @@ test("les intervalles en octave exacte : l'arrivée une octave trop bas est sign
 
 test("l'intervalle d'octave : chanter le départ dit « départ », pas « mauvaise octave »", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { inter } = win.chant;
   for (const c of doc.querySelectorAll('#int-choices input')) c.checked = c.value === '12';
   inter.lancer(); inter.aToi();
@@ -401,7 +444,7 @@ test("l'intervalle d'octave : chanter le départ dit « départ », pas « mauva
 
 test("« Passer » tire une autre note et remet la série à zéro", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer } = win.chant;
   placer.lancer(); placer.aToi();
   chanter(placer, placer.question.midi, 0, 1200);
@@ -417,7 +460,7 @@ test("« Passer » tire une autre note et remet la série à zéro", () => {
 
 test("les intervalles : l'arrivée reste cachée jusqu'à ce qu'elle soit chantée", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { inter, nomIntervalle } = win.chant;
   inter.lancer();
   const q = inter.question;
@@ -448,7 +491,7 @@ test("les intervalles : l'arrivée reste cachée jusqu'à ce qu'elle soit chant�
 
 test("un seul jeu écoute à la fois", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer, inter } = win.chant;
   placer.lancer();
   inter.lancer();
@@ -471,7 +514,7 @@ function ouvrirPeriodes(doc){
 
 test("période 1 repliée, période 2 ouverte avec Rock My Soul (20 décembre 2026)", () => {
   const { doc, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   const blocs = [...doc.querySelectorAll('#chants-liste > details.chants-periode')];
   assert.deepEqual(blocs.map(d => d.id), ['chants-periode-1', 'chants-periode-2']);
   const [p1, p2] = blocs;
@@ -497,7 +540,7 @@ test("période 1 repliée, période 2 ouverte avec Rock My Soul (20 décembre 20
 
 test("Rock My Soul : une seule piste, la feuille du canon en partition, sans PDF", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   const rock = win.chant.chants.lecteurs.find(l => l.chant.id === 'rock-my-soul');
   assert.equal(rock.carte.querySelector('[data-voix]'), null);
   assert.match(rock.audio.src, /chant\/rock-my-soul\.m4a$/);
@@ -521,7 +564,7 @@ test("Rock My Soul : une seule piste, la feuille du canon en partition, sans PDF
 
 test("les sept chants ont leur carte visible et leur lecteur, période dépliée", () => {
   const { doc, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   ouvrirPeriodes(doc);
   const cartes = [...doc.querySelectorAll('#chants-liste .chant-carte')];
   assert.deepEqual(cartes.map(c => c.querySelector('.chant-titre').textContent),
@@ -546,7 +589,7 @@ test("chaque piste et chaque page de partition existe dans chant/", () => {
 
 test("alto et soprano : un bouton par voix, il change la piste ; les rêves ont deux parties", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   ouvrirPeriodes(doc);
   const { lecteurs } = win.chant.chants;
   const siya = lecteurs.find(l => l.chant.id === 'siyahamba');
@@ -591,7 +634,7 @@ test("alto et soprano : un bouton par voix, il change la piste ; les rêves ont 
 
 test("« Partition » ouvre la fenêtre avec les pages et le lecteur, la fermer le rend à la carte", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   ouvrirPeriodes(doc);
   const modal = doc.getElementById('chant-modal');
   assert.equal(isVisible(modal), false, 'fenêtre visible avant le clic');
@@ -619,7 +662,7 @@ test("« Partition » ouvre la fenêtre avec les pages et le lecteur, la fermer 
 
 test("Siyahamba, White Sand et Les rêves : « Partition » ouvre les pages, sans lien PDF (8 octobre 2026)", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   ouvrirPeriodes(doc);
   const modal = doc.getElementById('chant-modal');
   const lienPdf = doc.getElementById('chant-modal-pdf');
@@ -652,7 +695,7 @@ test("Siyahamba, White Sand et Les rêves : « Partition » ouvre les pages, san
 
 test("I saw three ships (18 novembre 2026) : trois voix, les cinq pages et le PDF", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   ouvrirPeriodes(doc);
   const ships = win.chant.chants.lecteurs.find(l => l.chant.id === 'ships');
   const voix = [...ships.carte.querySelectorAll('[data-voix]')];
@@ -683,7 +726,7 @@ test("I saw three ships (18 novembre 2026) : trois voix, les cinq pages et le PD
 
 test("pas de bouton partition sans pages : Santiano n'en a pas encore", () => {
   const { doc } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'chorale');
   ouvrirPeriodes(doc);
   for (const id of ['santiano']){
     const c = doc.getElementById('chant-' + id);
@@ -696,7 +739,7 @@ test("pas de bouton partition sans pages : Santiano n'en a pas encore", () => {
 
 test("mode débutant : la jauge couvre une octave de chaque côté, nomme les notes, et la bille ne colle pas au bord", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer, nomNote } = win.chant;
   placer.lancer(); placer.aToi();
   const cible = placer.question;
@@ -726,7 +769,7 @@ test("mode débutant : la jauge couvre une octave de chaque côté, nomme les no
 
 test("mode confirmé : retour à la jauge au cent près et à ± 35 cents", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const mode = doc.getElementById('chant-mode');
   mode.value = 'confirme';
   mode.dispatchEvent(new win.Event('change'));
@@ -742,14 +785,14 @@ test("mode confirmé : retour à la jauge au cent près et à ± 35 cents", () =
 
 test("le test du micro et « Trouver ma voix » sont visibles dans les réglages", () => {
   const { doc } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   for (const id of ['chant-mic', 'chant-lu', 'chant-trouver', 'chant-test-msg', 'chant-mode', 'chant-octave'])
     assert.equal(isVisible(doc.getElementById(id)), true, id + ' pas visible');
 });
 
 test("« Trouver ma voix » : la note grave puis l'aiguë tenues deviennent la tessiture des jeux", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { testeur, placer, nomNote } = win.chant;
   const lu = doc.querySelector('#chant-lu .note');
   testeur.commencer(0);
@@ -778,7 +821,7 @@ test("« Trouver ma voix » : la note grave puis l'aiguë tenues deviennent la t
 
 test("« Trouver ma voix » refuse un écart de moins d'une quinte", () => {
   const { doc, win } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { testeur, voixMesuree } = win.chant;
   assert.equal(voixMesuree(50, 55), null);
   assert.deepEqual({ ...voixMesuree(69.2, 50.4) }, { id:'mesuree', nom:'ma voix', lo:50, hi:69 });
@@ -795,7 +838,7 @@ test("« Trouver ma voix » refuse un écart de moins d'une quinte", () => {
 
 test("le test du micro : la note chantée reste affichée après le silence, jusqu'à la suivante", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { testeur } = win.chant;
   const lu = doc.getElementById('chant-lu'), note = lu.querySelector('.note'), hz = lu.querySelector('.hz');
   let t = 0;
@@ -823,7 +866,7 @@ test("le test du micro : la note chantée reste affichée après le silence, jus
 
 test("placer la note : on choisit la note, elle joue tout de suite et revient à chaque question", () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer, nomNote } = win.chant;
   const box = doc.getElementById('placer-choix');
   assert.equal(isVisible(box), true, 'le choix de la note n\'est pas visible');
@@ -871,7 +914,7 @@ test("placer la note : on choisit la note, elle joue tout de suite et revient à
 
 test("placer la note : une note choisie au repos joue même sans micro", async () => {
   const { doc, win, jsErrors } = load();
-  openTab(doc, 'chant');
+  openTab(doc, 'voix');
   const { placer } = win.chant;
   const g = [...doc.querySelectorAll('#placer-choix button')].find(b => b.dataset.pc === '7');
   g.click();

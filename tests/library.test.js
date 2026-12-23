@@ -262,7 +262,7 @@ test('les flèches du clavier ne pilotent que la page affichée', () => {
   const btn = i => doc.querySelectorAll('#sj-bar .pgbtn[data-p]')[i];
   const fleche = k => doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 
-  openTab(doc, 'malaguena');
+  openTab(doc, 'guitare');
   fleche('ArrowRight');
   assert.equal(btn(0).getAttribute('aria-pressed'), 'true', 'la bibliothèque ne doit pas bouger');
 
@@ -283,7 +283,7 @@ test('les deux visionneuses sont indépendantes', () => {
   openTab(doc, 'library');
   ouvreDoc(doc, 'saint-jean');
   doc.querySelectorAll('#sj-bar .pgbtn[data-p]')[1].click();
-  openTab(doc, 'malaguena');
+  openTab(doc, 'guitare');
   /* la Malagueña reste sur sa page 1 */
   assert.equal(doc.querySelector('#mal-bar .pgbtn[data-p="0"]').getAttribute('aria-pressed'), 'true');
   assert.equal(doc.getElementById('mal-dl').getAttribute('download'), 'malaguena-page-1.webp');
@@ -291,10 +291,10 @@ test('les deux visionneuses sont indépendantes', () => {
   assert.equal(doc.querySelectorAll('#sj-bar .pgbtn[data-p]')[1].getAttribute('aria-pressed'), 'true');
 });
 
-test('les 6 onglets gardent un nom accessible même sans libellé visible', () => {
+test('les 7 onglets gardent un nom accessible même sans libellé visible', () => {
   const { doc } = load();
   const tabs = [...doc.querySelectorAll('.pagetab')];
-  assert.equal(tabs.length, 6);
+  assert.equal(tabs.length, 7);
   tabs.forEach(t => {
     /* sous 430px le libellé est masqué en CSS : le nom doit survivre */
     assert.ok(t.getAttribute('aria-label'), t.dataset.page + ' sans aria-label');

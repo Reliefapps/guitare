@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, isVisible, openTab } = require('./helpers');
 
-/* ============ la section 6 de l'onglet théorie : le jeu, une question à la fois ============ */
+/* ============ la section 2 de l'onglet théorie : le jeu, une question à la fois ============ */
 
 const CHROMA = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function hauteur(nom){
@@ -52,24 +52,24 @@ function etat(doc, win){
 }
 function reussir(doc, e){ for (const note of e.attendu.slice(1)) jouer(doc, note); }
 
-test('la section 6 et son entrée de sommaire sont visibles dans Théorie, et nulle part ailleurs', () => {
+test('la section 2 et son entrée de sommaire sont visibles dans Théorie, et nulle part ailleurs', () => {
   const { doc } = load();
   const sec = doc.getElementById('jeu');
   const lien = doc.querySelector('#page-theorie nav.sticky a[href="#jeu"]');
   assert.ok(sec, 'section #jeu absente');
   assert.ok(lien, 'entrée de sommaire absente');
-  assert.equal(lien.textContent, '6 · Le jeu');
+  assert.equal(lien.textContent, '2 · Le jeu');
   assert.equal(isVisible(sec), false);
-  for (const page of ['basse', 'malaguena', 'library']){
+  for (const page of ['basse', 'guitare', 'library']){
     openTab(doc, page);
     assert.equal(isVisible(sec), false, 'section visible depuis ' + page);
   }
   openTab(doc, 'theorie');
   assert.equal(isVisible(sec), true);
-  assert.equal(sec.querySelector('.sec-num').textContent, '6');
+  assert.equal(sec.querySelector('.sec-num').textContent, '2');
   assert.equal(sec.querySelector('h2').textContent, 'Le jeu — de la gamme à la pentatonique');
   const ids = [...doc.querySelectorAll('#page-theorie section')].map(x => x.id);
-  assert.deepEqual(ids, ['construire', 'gammes', 'triades', 'penta', 'boites', 'jeu', 'transposer', 'octaves', 'modes']);
+  assert.deepEqual(ids, ['construire', 'jeu', 'gammes', 'triades', 'penta', 'boites', 'transposer', 'octaves', 'modes']);
 });
 
 test('une question est tirée au chargement : fondamentale donnée, formule sous les yeux, tout au hasard', () => {

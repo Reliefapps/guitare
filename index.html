@@ -6946,7 +6946,7 @@ for (const v of VOIX){
   o.value = v.id; o.textContent = `${v.nom} · ${nomNote(v.lo).en} → ${nomNote(v.hi).en}`;
   voixSel.appendChild(o);
 }
-voixSel.value = 'baryton';             /* par défaut : la voix de Raphaël (20 décembre 2026) */
+voixSel.value = 'tenor';               /* par défaut : la voix de Raphaël, confirmée au cours du 21 décembre 2026 */
 let maVoix = null;                          /* mesurée par « Trouver ma voix » */
 function poserMaVoix(v){
   maVoix = v;

@@ -740,6 +740,22 @@
   .quiz-note-btn.ton.on{box-shadow:0 0 0 3px var(--ink);}
   .tr-info b{color:var(--ink);}
 
+  /* ================= section 10 : lire l'armure ================= */
+  .portee{display:block; width:100%; max-width:340px; height:auto; color:var(--ink);}
+  .portee .ligne, .portee .supp{stroke:var(--ink-soft); stroke-width:1;}
+  #armures .prog-card{margin-top:14px;}
+  #armures .prog-card + .hint{margin-top:26px;}
+  #armures .quiz-note-btn{min-width:44px;}
+  /* les liens s'arrêtent sous le sommaire collant, sans qu'il cache la carte */
+  #armures{scroll-margin-top:130px;}
+  #armures .prog-card{scroll-margin-top:180px;}
+  /* sur téléphone, dix sections sur sept lignes mangeaient un tiers de
+     l'écran et cachaient la portée : une seule ligne, qui défile */
+  @media (max-width:700px){
+    #page-theorie nav.sticky .wrap{flex-wrap:nowrap; overflow-x:auto;}
+    #page-theorie nav.sticky a{flex:none;}
+  }
+
   /* les gammes chantées : la lettre, le solfège et le chiffre empilés */
   #gammes-chantees .scale-line{align-items:flex-start; margin-bottom:10px;}
   #gammes-chantees .scale-int{margin-top:9px;}
@@ -1142,7 +1158,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">À travailler · mis à jour le 23 décembre 2026</div>
+    <div class="eyebrow">À travailler · mis à jour le 1er janvier 2027</div>
     <h1>Quoi bosser<br>en ce moment.</h1>
   </div>
 </header>
@@ -1160,24 +1176,24 @@
         <a class="routine-link" href="#/guitare" data-goto="guitare" data-anchor="rythmiques">Les rythmiques →</a>
       </div>
       <div class="routine-card" id="travail-theorie">
-        <div class="routine-time">🎼 théorie · cours du 23 décembre</div>
-        <div class="routine-title">Quatre gammes majeures à compléter</div>
+        <div class="routine-time">🎼 théorie · cours du 1er janvier</div>
+        <div class="routine-title">Reconnaître les armures</div>
         <ul class="focus">
-          <li>Sur la feuille envoyée par la prof, ajoute les <b>♯</b> ou les <b>♭</b> qui manquent.</li>
-          <li>Toujours la même recette : <b>W W H W W W H</b>.</li>
-          <li>La <b>quatrième</b> a un piège. Si tu bloques, vous la verrez au prochain cours.</li>
+          <li><b>Dièses</b> : le dernier, plus un <b>demi-ton</b>. <b>Bémols</b> : l'avant-dernier. Un seul bémol : <b>F</b>.</li>
+          <li>Les notes sur la portée, sans recompter.</li>
+          <li>Le devoir de la prof arrive par e-mail.</li>
         </ul>
-        <a class="routine-link" href="#/theorie" data-goto="theorie" data-anchor="jeu">S'entraîner avec le jeu →</a>
+        <a class="routine-link" href="#/theorie" data-goto="theorie" data-anchor="arm-zone">Flashcards : les armures →</a>
+        <a class="routine-link" href="#/theorie" data-goto="theorie" data-anchor="lec-zone">Flashcards : les notes →</a>
       </div>
       <div class="routine-card" id="travail-voix">
         <div class="routine-time">🎤 voix · cours du 23 décembre</div>
-        <div class="routine-title">Échauffements et gammes chantées</div>
+        <div class="routine-title">Les échauffements</div>
         <ul class="focus">
           <li>« Oh, I love to sing », puis « Ma Ma Ma Ma Pa Pa ».</li>
-          <li>Les gammes de <b>C</b>, <b>D</b> et <b>E</b> majeur, en solfège puis en chiffres.</li>
+          <li>Les gammes chantées sont <b>en pause</b> : la théorie d'abord.</li>
         </ul>
         <a class="routine-link" href="#/voix" data-goto="voix" data-anchor="echauffements">Les échauffements →</a>
-        <a class="routine-link" href="#/voix" data-goto="voix" data-anchor="gammes-chantees">Les gammes →</a>
       </div>
       <div class="routine-card" id="travail-chorale">
         <div class="routine-time">🎶 chorale · période 2</div>
@@ -1894,6 +1910,7 @@
     <a href="#transposer">7 · Transposer</a>
     <a href="#octaves">8 · Trois octaves</a>
     <a href="#modes">9 · Les modes</a>
+    <a href="#armures">10 · Lire l'armure</a>
   </div>
 </nav>
 
@@ -2139,6 +2156,64 @@
     <div class="callout">
       <b>Les deux modes les plus courants</b> sont le <b>dorien</b> (2ᵉ degré) et l'<b>éolien</b> (6ᵉ degré). L'éolien, c'est la <b>gamme mineure relative</b> : on l'appelle plus souvent comme ça. Toute gamme majeure a sa relative mineure, mêmes notes, couleur différente.
       Et pour mémoire, la <a href="#penta">pentatonique</a> : la <b>mineure</b> retire les degrés <b>2 et 6</b> de la gamme mineure, la <b>majeure</b> retire les degrés <b>4 et 7</b> de la gamme majeure.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. LIRE L'ARMURE ============ -->
+<section id="armures">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">10</span><h2>Trouver la tonique : lire l'armure</h2></div>
+    <p class="hint">Le cours de théorie du <b>1er janvier 2027</b>. La <b>tonique</b> (<i>tonic</i>, ou <i>tonal center</i>), c'est la note sur laquelle la gamme est construite. Sur une partition, les dièses ou les bémols écrits après la clé, l'<b>armure</b>, suffisent à la trouver. Ils arrivent toujours <b>dans le même ordre</b>.</p>
+    <div id="armures-rows"></div>
+    <div class="rule">
+      <b>Un seul bémol : F majeur.</b> C'est la seule armure sans règle, à savoir par cœur.
+    </div>
+    <div class="callout">
+      <b>Le piège du cours :</b> après le dernier dièse, on monte d'un <b>demi-ton</b>, pas d'un ton. La gamme majeure finit par un <b>H</b> : W W H W W W <b>H</b>. Et « le dernier », c'est le plus <b>à droite</b>, pas le plus haut.
+    </div>
+    <div class="prog-legend">
+      <b>Enharmoniques :</b> deux noms pour le même son, comme <b>A♯</b> et <b>B♭</b>, ou <b>E♯</b> et <b>F</b>. On choisit le nom qui laisse <b>chaque lettre une seule fois</b> dans la gamme : F majeur s'écrit avec B♭, pas A♯.
+      Ces règles donnent la gamme <b>majeure</b>. Distinguer majeur et mineur, ce sera pour un prochain cours.
+    </div>
+
+    <p class="hint" id="arm-intro" style="margin-top:26px"><b>Flashcards : quelle gamme majeure ?</b> Lis l'armure, choisis la tonique. Les cartes ratées reviennent plus souvent.</p>
+    <div class="prog-card" id="arm-zone">
+      <div class="prog-title" id="arm-prompt">Quelle est cette gamme majeure ?</div>
+      <svg class="portee" id="arm-portee" role="img"></svg>
+      <div class="quiz-palette" id="arm-palette" role="group" aria-label="Tonique"></div>
+      <div class="tab-note" id="arm-feedback" aria-live="polite"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn" type="button" id="arm-voir">Voir la réponse</button>
+        <button class="quiz-btn" type="button" id="arm-new">Carte suivante →</button>
+        <label class="quiz-choix">Cartes
+          <select class="quiz-select" id="arm-jeu">
+            <option value="">dièses et bémols</option>
+            <option value="♯">dièses</option>
+            <option value="♭">bémols</option>
+          </select>
+        </label>
+        <span class="quiz-score" id="arm-score"></span>
+      </div>
+    </div>
+
+    <p class="hint" id="lec-intro"><b>Flashcards : quelle est cette note ?</b> Pour la reconnaître d'un coup d'œil, sans recompter. Le repère : la clé s'enroule autour de la ligne de <b>G</b>.</p>
+    <div class="prog-card" id="lec-zone">
+      <div class="prog-title" id="lec-prompt">Quelle est cette note ?</div>
+      <svg class="portee" id="lec-portee" role="img"></svg>
+      <div class="quiz-palette" id="lec-palette" role="group" aria-label="Note"></div>
+      <div class="tab-note" id="lec-feedback" aria-live="polite"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn" type="button" id="lec-voir">Voir la réponse</button>
+        <button class="quiz-btn" type="button" id="lec-new">Carte suivante →</button>
+        <label class="quiz-choix">Cartes
+          <select class="quiz-select" id="lec-jeu">
+            <option value="">sur les cinq lignes</option>
+            <option value="large">et juste autour</option>
+          </select>
+        </label>
+        <span class="quiz-score" id="lec-score"></span>
+      </div>
     </div>
   </div>
 </section>
@@ -6473,6 +6548,161 @@ for (const m of MODES){
 }
 window.__modes = MODES;
 
+/* ------------------------------------------------------------
+   10. Lire l'armure — cours du 1er janvier 2027. Deux jeux de flashcards
+   sur une portée en clé de sol. « pas » = degré diatonique depuis C0 :
+   la ligne du bas est E4 (30), celle du haut F5 (38).
+   Cartes : les armures vues au cours (1 à 6 dièses, 1, 5, 6 et 7 bémols) et
+   celles de 2 à 4 bémols, que la même règle donne.
+   ------------------------------------------------------------ */
+const ORDRE = { '♯':['F','C','G','D','A','E'], '♭':['B','E','A','D','G','C','F'] };
+const PAS_SOL = { '♯':{ F:38, C:35, G:39, D:36, A:33, E:37 }, '♭':{ B:34, E:37, A:33, D:36, G:32, C:35, F:31 } };
+const ARMURES = [
+  ...['G','D','A','E','B','F♯'].map((tonique, i) => ({ id:tonique, tonique, signe:'♯', n:i + 1 })),
+  ...['F','B♭','E♭','A♭','D♭','G♭','C♭'].map((tonique, i) => ({ id:tonique, tonique, signe:'♭', n:i + 1 })),
+];
+const signesDe = a => ORDRE[a.signe].slice(0, a.n).map(l => l + a.signe);
+const NOTES_PORTEE = Array.from({ length:13 }, (_, i) => 28 + i)      /* C4 à A5 */
+  .map(pas => ({ id:String(pas), pas, lettre:LETTRES[pas % 7], large:pas < 30 || pas > 38 }));
+
+/* la portée ; couleur(i) colore le i-ième signe, sinon il reste à l'encre */
+const yPas = pas => 70 - (pas - 30) * 5;
+function dessinerPortee(svg, largeur){
+  svg.replaceChildren();
+  svg.setAttribute('viewBox', `0 0 ${largeur} 100`);
+  for (let i = 0; i < 5; i++) el('line', { x1:2, x2:largeur - 2, y1:30 + i * 10, y2:30 + i * 10, class:'ligne' }, svg);
+  const cle = el('g', { transform:'translate(6 30)' }, svg);
+  el('path', { d:'M19 33 C13 32 13 24 19 23 C26 22 30 29 27 35 C24 41 12 41 9 34 C6 27 12 20 18 13' +
+    ' C23 7 26 -1 24 -8 C22 -14 16 -12 15 -4 C14 6 18 30 21 47 C22 53 17 56 13 52',
+    fill:'none', stroke:'currentColor', 'stroke-width':2.4, 'stroke-linecap':'round', 'stroke-linejoin':'round' }, cle);
+  el('circle', { cx:14, cy:50.5, r:3.2, fill:'currentColor' }, cle);
+}
+function dessinerArmure(svg, signe, lettres, couleur){
+  dessinerPortee(svg, 170);
+  lettres.forEach((l, i) => {
+    const pas = PAS_SOL[signe][l];
+    el('text', { x:50 + i * 14, y:yPas(pas) + (signe === '♯' ? 7 : 5), 'text-anchor':'middle', 'font-size':22,
+      'font-family':'Georgia,"Times New Roman",serif', fill:couleur(i) ? NOTE_COLORS[l] : 'currentColor',
+      class:'signe', 'data-pas':pas }, svg).textContent = signe;
+  });
+}
+
+for (const f of [
+  { signe:'♯', titre:'Avec des dièses : le dernier, plus un demi-ton', desc:'Le dernier dièse est le <b>7ᵉ degré</b> de la gamme majeure. Un demi-ton au-dessus, c\'est la tonique : dernier dièse <b>G♯</b>, donc <b>A majeur</b>.' },
+  { signe:'♭', titre:'Avec des bémols : l\'avant-dernier', desc:'L\'avant-dernier bémol <b>est</b> la tonique, sans rien ajouter : cinq bémols, l\'avant-dernier est <b>D♭</b>, donc <b>D♭ majeur</b>.' },
+]){
+  const card = document.createElement('article');
+  card.className = 'scale-row';
+  card.dataset.signe = f.signe;
+  card.innerHTML = `<div class="scale-name">${f.titre}</div><div class="scale-desc">${f.desc}</div>
+    <svg class="portee" role="img" aria-label="L'ordre des signes en clé de sol"></svg>
+    <div class="scale-desc" style="margin:6px 0 0">L'ordre : ${ORDRE[f.signe].map(l => nomColore(l + f.signe)).join(' · ')}</div>`;
+  dessinerArmure(card.querySelector('svg'), f.signe, ORDRE[f.signe], () => true);
+  document.getElementById('armures-rows').appendChild(card);
+}
+
+/* Un jeu de cartes : une carte ratée pèse plus lourd au tirage suivant, une
+   carte réussie s'allège ; jamais deux fois la même d'affilée. */
+function flashcards(o){
+  const $ = nom => document.getElementById(o.id + '-' + nom);
+  const poids = {};
+  let carte = null, done = false, bons = 0, total = 0;
+  function tirer(){
+    const cartes = o.cartes($('jeu').value).filter(c => c !== carte);
+    let x = Math.random() * cartes.reduce((t, c) => t + (poids[c.id] || 1), 0);
+    return cartes.find(c => (x -= poids[c.id] || 1) < 0) || cartes[cartes.length - 1];
+  }
+  function montrer(c){
+    carte = c;
+    done = false;
+    $('zone').dataset.carte = c.id;
+    o.dessiner($('portee'), c, false);
+    $('portee').setAttribute('aria-label', o.decrire(c));
+    $('palette').replaceChildren(...o.reponses($('jeu').value).map(r => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quiz-note-btn';
+      b.style.background = NOTE_COLORS[r[0]];
+      b.textContent = b.dataset.note = r;
+      b.addEventListener('click', () => repondre(b));
+      return b;
+    }));
+    $('voir').disabled = false;
+    $('feedback').textContent = '';
+    $('feedback').className = 'tab-note';
+  }
+  /* sans bouton = « voir la réponse » : la carte compte comme ratée */
+  function repondre(bouton){
+    if (done) return;
+    done = true;
+    total++;
+    const juste = o.reponse(carte), ok = !!bouton && bouton.dataset.note === juste;
+    if (ok) bons++;
+    poids[carte.id] = ok ? Math.max(1, (poids[carte.id] || 1) - 2) : Math.min(7, (poids[carte.id] || 1) + 3);
+    for (const b of $('palette').children){
+      b.disabled = true;
+      if (b.dataset.note === juste) b.classList.add('correct');
+    }
+    if (bouton && !ok) bouton.classList.add('wrong');
+    o.dessiner($('portee'), carte, true);
+    $('voir').disabled = true;
+    $('feedback').innerHTML = (ok ? '✓ ' : bouton ? '✗ ' : '') + o.expliquer(carte);
+    $('feedback').className = 'tab-note ' + (ok ? 'juste' : 'faux');
+    $('score').textContent = bons + ' / ' + total;
+  }
+  $('voir').addEventListener('click', () => repondre(null));
+  $('new').addEventListener('click', () => montrer(tirer()));
+  $('jeu').addEventListener('change', () => montrer(tirer()));
+  montrer(tirer());
+  /* pour les tests : imposer une carte, lire les poids */
+  return { poser:id => montrer(o.cartes('tout').find(c => c.id === id)), poids };
+}
+
+const cartesArmure = jeu => ARMURES.filter(a => !['♯','♭'].includes(jeu) || a.signe === jeu);
+const flashArmures = flashcards({
+  id:'arm',
+  cartes:cartesArmure,
+  reponses:jeu => cartesArmure(jeu).map(a => a.tonique),
+  reponse:a => a.tonique,
+  /* une fois la réponse donnée, le signe qui fait la règle prend sa couleur */
+  dessiner:(svg, a, vu) => dessinerArmure(svg, a.signe, ORDRE[a.signe].slice(0, a.n),
+    i => vu && i === (a.signe === '♯' || a.n === 1 ? a.n - 1 : a.n - 2)),
+  decrire:a => `Armure à ${a.n} ${a.signe === '♯' ? 'dièse' : 'bémol'}${a.n > 1 ? 's' : ''}, en clé de sol`,
+  expliquer(a){
+    const s = signesDe(a), t = `<b>${a.tonique} majeur</b>`;
+    if (a.signe === '♯') return `${t} : le dernier dièse est ${s[a.n - 1]}, un demi-ton au-dessus c'est ${a.tonique}.`;
+    if (a.n === 1) return `${t} : un seul bémol, c'est l'exception à savoir par cœur.`;
+    return `${t} : l'avant-dernier bémol est ${s[a.n - 2]}, c'est la tonique.`;
+  },
+});
+
+const rang = n => n === 1 ? '1ʳᵉ' : n + 'ᵉ';
+function placeDe(pas){
+  if (pas === 28) return 'sur une petite ligne sous la portée';
+  if (pas === 29) return 'juste sous la portée';
+  if (pas === 39) return 'juste au-dessus de la portée';
+  if (pas === 40) return 'sur une petite ligne au-dessus de la portée';
+  const k = pas - 30;
+  return k % 2 ? `entre la ${rang((k + 1) / 2)} et la ${rang((k + 3) / 2)} ligne en partant du bas`
+               : `sur la ${rang(k / 2 + 1)} ligne en partant du bas`;
+}
+const flashNotes = flashcards({
+  id:'lec',
+  cartes:jeu => NOTES_PORTEE.filter(n => jeu || !n.large),
+  reponses:() => LETTRES,
+  reponse:n => n.lettre,
+  /* la couleur donnerait la réponse : la note reste à l'encre jusque-là */
+  dessiner(svg, n, vu){
+    dessinerPortee(svg, 170);
+    const x = 100, y = yPas(n.pas);
+    if (n.pas === 28 || n.pas === 40) el('line', { x1:x - 12, x2:x + 12, y1:y, y2:y, class:'supp' }, svg);
+    el('ellipse', { cx:x, cy:y, rx:6.6, ry:4.7, transform:`rotate(-20 ${x} ${y})`,
+      fill:vu ? NOTE_COLORS[n.lettre] : 'currentColor', class:'tete', 'data-pas':n.pas }, svg);
+  },
+  decrire:n => `Une note en clé de sol, ${placeDe(n.pas)}`,
+  expliquer:n => `<b>${n.lettre}</b>, ${placeDe(n.pas)}.`,
+});
+
 const sideNav = document.getElementById('sidenav-links-theorie');
 function navLink(href, html, lvl){
   const a = document.createElement('a');
@@ -6505,6 +6735,9 @@ navLink('#ocq-zone', 'L\'entraînement', 'lvl2');
 navLink('#oc-exos', 'Les petits exercices', 'lvl2');
 lvl1['modes'] = navLink('#modes','9 · Les modes','lvl1');
 navLink('#mode-b-dorien', 'B dorien, la piste 4', 'lvl2');
+lvl1['armures'] = navLink('#armures','10 · Lire l\'armure','lvl1');
+navLink('#arm-zone', 'Flashcards : les armures', 'lvl2');
+navLink('#lec-zone', 'Flashcards : les notes', 'lvl2');
 
 const spy = makeSpy((entries)=>{
   for (const e of entries){
@@ -6514,13 +6747,14 @@ const spy = makeSpy((entries)=>{
     }
   }
 }, { rootMargin:'-15% 0px -70% 0px' });
-for (const id of ['construire','jeu','gammes','triades','penta','boites','transposer','octaves','modes']) spy.observe(document.getElementById(id));
+for (const id of ['construire','jeu','gammes','triades','penta','boites','transposer','octaves','modes','armures']) spy.observe(document.getElementById(id));
 
 /* exposé pour les tests : les recettes, hors DOM */
 window.theorie = { penta, epeler, gammeMineure, gammeMajeure, gammeDe, hauteur,
   transposer:{ FORMES:TR_FORMES, INSTR:TR_INSTR, caseDe:trCase, nom:trNom, tons:trTons },
   octaves:{ PAIRES:OC_PAIRES, MOTIFS:OC_MOTIFS, FRETS:OC_FRETS, caseSur:ocCaseSur, jouer:ocJouer,
-    question:(f) => ocQuestion && ocQuestion(f) } };
+    question:(f) => ocQuestion && ocQuestion(f) },
+  armures:{ ARMURES, signesDe, cartes:flashArmures, notes:flashNotes } };
 
 
 })();

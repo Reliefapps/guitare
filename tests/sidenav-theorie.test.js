@@ -5,7 +5,7 @@ const { load, isVisible, openTab } = require('./helpers');
 
 /* ============ le sommaire latéral de l'onglet théorie, comme ceux de la guitare et de la basse ============ */
 
-const SECTIONS = ['construire', 'jeu', 'gammes', 'triades', 'penta', 'boites', 'transposer', 'octaves', 'modes'];
+const SECTIONS = ['construire', 'jeu', 'gammes', 'triades', 'penta', 'boites', 'transposer', 'octaves', 'modes', 'armures'];
 
 test('le menu latéral de la théorie existe, dans sa page, et ne se mélange pas aux autres', () => {
   const { doc } = load();
@@ -46,6 +46,7 @@ test('le second niveau mène aux gammes, au jeu de la relative et aux trois boî
     '#tr-zone',
     '#oc-zone', '#ocq-zone', '#oc-exos',
     '#mode-b-dorien',
+    '#arm-zone', '#lec-zone',
   ]);
   /* chaque sous-entrée est rangée sous la bonne section */
   const liens = [...doc.querySelectorAll('#sidenav-links-theorie a')];

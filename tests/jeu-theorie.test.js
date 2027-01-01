@@ -69,7 +69,7 @@ test('la section 2 et son entrée de sommaire sont visibles dans Théorie, et nu
   assert.equal(sec.querySelector('.sec-num').textContent, '2');
   assert.equal(sec.querySelector('h2').textContent, 'Le jeu — de la gamme à la pentatonique');
   const ids = [...doc.querySelectorAll('#page-theorie section')].map(x => x.id);
-  assert.deepEqual(ids, ['construire', 'jeu', 'gammes', 'triades', 'penta', 'boites', 'transposer', 'octaves', 'modes']);
+  assert.deepEqual(ids, ['construire', 'jeu', 'gammes', 'triades', 'penta', 'boites', 'transposer', 'octaves', 'modes', 'armures']);
 });
 
 test('une question est tirée au chargement : fondamentale donnée, formule sous les yeux, tout au hasard', () => {

@@ -25,7 +25,8 @@ chacun plutôt que partagé.
 - **Une couleur par note**, la même partout — manche, diagrammes d'accords,
   tablatures, pastilles. `NOTE_COLORS` fait foi.
 - **Les notes se nomment en lettres** (`A B C D E F G`) sur les fiches basse et
-  théorie, jamais en solfège. `tests/notation.test.js` le vérifie sur les zones
+  théorie, jamais en solfège — sauf « Lire l'armure » (`#armures`), où le solfège
+  accompagne la lettre, à la demande de Raphaël. `tests/notation.test.js` le vérifie sur les zones
   listées dans sa constante `NOUVEAU` — y ajouter toute nouvelle section.
 - **Le contenu vient des cours**, transcrits depuis Wispr Flow. Ne rien inventer
   que le prof n'a pas dit : tempos, nombre de mesures, doigtés. Citer la date du

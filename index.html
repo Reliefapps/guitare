@@ -745,7 +745,9 @@
   .portee .ligne, .portee .supp{stroke:var(--ink-soft); stroke-width:1;}
   #armures .prog-card{margin-top:14px;}
   #armures .prog-card + .hint{margin-top:26px;}
-  #armures .quiz-note-btn{min-width:44px;}
+  #armures .quiz-note-btn{min-width:48px; padding:6px 0; line-height:1.25;}
+  #armures .quiz-note-btn span{display:block;}
+  #armures .quiz-note-btn .fr{font-size:11px; font-weight:500;}
   /* les liens s'arrêtent sous le sommaire collant, sans qu'il cache la carte */
   #armures{scroll-margin-top:130px;}
   #armures .prog-card{scroll-margin-top:180px;}
@@ -2197,7 +2199,7 @@
       </div>
     </div>
 
-    <p class="hint" id="lec-intro"><b>Flashcards : quelle est cette note ?</b> Pour la reconnaître d'un coup d'œil, sans recompter. Le repère : la clé s'enroule autour de la ligne de <b>G</b>.</p>
+    <p class="hint" id="lec-intro"><b>Flashcards : quelle est cette note ?</b> Pour la reconnaître d'un coup d'œil, sans recompter. Le repère : la clé s'enroule autour de la ligne de <b>G</b> (sol).</p>
     <div class="prog-card" id="lec-zone">
       <div class="prog-title" id="lec-prompt">Quelle est cette note ?</div>
       <svg class="portee" id="lec-portee" role="img"></svg>
@@ -6561,6 +6563,10 @@ const ARMURES = [
   ...['G','D','A','E','B','F♯'].map((tonique, i) => ({ id:tonique, tonique, signe:'♯', n:i + 1 })),
   ...['F','B♭','E♭','A♭','D♭','G♭','C♭'].map((tonique, i) => ({ id:tonique, tonique, signe:'♭', n:i + 1 })),
 ];
+/* les deux écritures, la lettre et le solfège, pour apprendre les deux
+   (demandé par Raphaël le 1er janvier 2027) */
+const SOLFEGE = { C:'do', D:'ré', E:'mi', F:'fa', G:'sol', A:'la', B:'si' };
+const enFr = n => SOLFEGE[n[0]] + n.slice(1);
 const signesDe = a => ORDRE[a.signe].slice(0, a.n).map(l => l + a.signe);
 const NOTES_PORTEE = Array.from({ length:13 }, (_, i) => 28 + i)      /* C4 à A5 */
   .map(pas => ({ id:String(pas), pas, lettre:LETTRES[pas % 7], large:pas < 30 || pas > 38 }));
@@ -6596,7 +6602,7 @@ for (const f of [
   card.dataset.signe = f.signe;
   card.innerHTML = `<div class="scale-name">${f.titre}</div><div class="scale-desc">${f.desc}</div>
     <svg class="portee" role="img" aria-label="L'ordre des signes en clé de sol"></svg>
-    <div class="scale-desc" style="margin:6px 0 0">L'ordre : ${ORDRE[f.signe].map(l => nomColore(l + f.signe)).join(' · ')}</div>`;
+    <div class="scale-desc" style="margin:6px 0 0">L'ordre : ${ORDRE[f.signe].map(l => `${nomColore(l + f.signe)} (${enFr(l + f.signe)})`).join(' · ')}</div>`;
   dessinerArmure(card.querySelector('svg'), f.signe, ORDRE[f.signe], () => true);
   document.getElementById('armures-rows').appendChild(card);
 }
@@ -6623,7 +6629,9 @@ function flashcards(o){
       b.type = 'button';
       b.className = 'quiz-note-btn';
       b.style.background = NOTE_COLORS[r[0]];
-      b.textContent = b.dataset.note = r;
+      b.dataset.note = r;
+      b.innerHTML = `<span>${r}</span><span class="fr">${enFr(r)}</span>`;
+      b.setAttribute('aria-label', `${r} (${enFr(r)})`);
       b.addEventListener('click', () => repondre(b));
       return b;
     }));
@@ -6669,8 +6677,8 @@ const flashArmures = flashcards({
     i => vu && i === (a.signe === '♯' || a.n === 1 ? a.n - 1 : a.n - 2)),
   decrire:a => `Armure à ${a.n} ${a.signe === '♯' ? 'dièse' : 'bémol'}${a.n > 1 ? 's' : ''}, en clé de sol`,
   expliquer(a){
-    const s = signesDe(a), t = `<b>${a.tonique} majeur</b>`;
-    if (a.signe === '♯') return `${t} : le dernier dièse est ${s[a.n - 1]}, un demi-ton au-dessus c'est ${a.tonique}.`;
+    const s = signesDe(a), t = `<b>${a.tonique} majeur</b> (${enFr(a.tonique)} majeur)`;
+    if (a.signe === '♯') return `${t} : le dernier dièse est ${s[a.n - 1]} (${enFr(s[a.n - 1])}), un demi-ton au-dessus c'est ${a.tonique}.`;
     if (a.n === 1) return `${t} : un seul bémol, c'est l'exception à savoir par cœur.`;
     return `${t} : l'avant-dernier bémol est ${s[a.n - 2]}, c'est la tonique.`;
   },
@@ -6700,7 +6708,7 @@ const flashNotes = flashcards({
       fill:vu ? NOTE_COLORS[n.lettre] : 'currentColor', class:'tete', 'data-pas':n.pas }, svg);
   },
   decrire:n => `Une note en clé de sol, ${placeDe(n.pas)}`,
-  expliquer:n => `<b>${n.lettre}</b>, ${placeDe(n.pas)}.`,
+  expliquer:n => `<b>${n.lettre}</b> (${enFr(n.lettre)}), ${placeDe(n.pas)}.`,
 });
 
 const sideNav = document.getElementById('sidenav-links-theorie');

@@ -92,9 +92,26 @@ test('une carte ratée revient plus souvent, et jamais deux fois de suite', () =
   assert.equal(cartes.poids.E, 5, 'une réussite allège la carte');
 });
 
+test('chaque bouton et chaque réponse donnent les deux écritures, lettre et solfège', () => {
+  const { win, doc } = ouvre();
+  const FR = { C:'do', D:'ré', E:'mi', F:'fa', G:'sol', A:'la', B:'si' };
+  const boutons = [...doc.querySelectorAll('#arm-palette button, #lec-palette button')];
+  assert.equal(boutons.length, 13 + 7);
+  for (const b of boutons){
+    const n = b.dataset.note;
+    assert.deepEqual([...b.children].map(s => s.textContent), [n, FR[n[0]] + n.slice(1)]);
+  }
+  win.theorie.armures.cartes.poser('D');
+  touche(doc, 'arm', 'D').click();
+  assert.match($(doc, 'arm-feedback').textContent, /D majeur \(ré majeur\).*C♯ \(do♯\)/);
+  win.theorie.armures.notes.poser('30');
+  touche(doc, 'lec', 'E').click();
+  assert.match($(doc, 'lec-feedback').textContent, /^✓ E \(mi\)/);
+});
+
 test('le choix dièses / bémols limite les cartes et les réponses', () => {
   const { doc } = ouvre();
-  const reponses = () => [...doc.querySelectorAll('#arm-palette button')].map(b => b.textContent);
+  const reponses = () => [...doc.querySelectorAll('#arm-palette button')].map(b => b.dataset.note);
   for (const [v, attendu] of [['♯', ['G','D','A','E','B','F♯']], ['♭', ['F','B♭','E♭','A♭','D♭','G♭','C♭']]]){
     choisir(doc, 'arm-jeu', v);
     assert.deepEqual(reponses(), attendu);
